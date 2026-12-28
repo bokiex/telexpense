@@ -1,34 +1,31 @@
 import assert from "node:assert/strict";
-import { createHmac } from "node:crypto";
 import test from "node:test";
+import type { QueryResult, QueryResultRow } from "pg";
 import { NextRequest } from "next/server";
 import { GET, POST } from "../app/api/card-statements/route";
+import { setQueryExecutorForTest } from "../lib/db";
 
-const token = "test-bot-token";
+const apiKey = "test-api-key";
 const input = { accountId: 1, closingDate: "2024-02-29", dueDate: "2024-03-20", originalAmountCents: 12000, remainingAmountCents: 5000 };
 
-function initData(userId: number) {
-  const params = new URLSearchParams({ auth_date: String(Math.floor(Date.now() / 1000)), user: JSON.stringify({ id: userId }) });
-  const check = [...params.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => `${k}=${v}`).join("\n");
-  const secret = createHmac("sha256", "WebAppData").update(token).digest();
-  params.set("hash", createHmac("sha256", secret).update(check).digest("hex"));
-  return params.toString();
-}
-
 function request(method: "GET" | "POST", userId?: number, body?: string) {
+  if (userId !== undefined) process.env.OWNER_USER_ID = String(userId);
   return new NextRequest("https://example.test/api/card-statements", {
-    method, headers: { ...(userId ? { "x-telegram-init-data": initData(userId) } : {}), "content-type": "application/json" },
+    method,
+    headers: { ...(userId ? { "x-api-key": apiKey } : {}), "content-type": "application/json" },
     ...(body === undefined ? {} : { body })
   });
 }
 
+function qr<T extends QueryResultRow>(rows: T[]): QueryResult<T> {
+  return { rows, command: "SELECT", rowCount: rows.length, oid: 0, fields: [] };
+}
+
 test("card statement API authenticates, isolates cards and records snapshots without changing balances or transactions", async (t) => {
-  const oldFetch = globalThis.fetch;
   const env = { ...process.env };
-  process.env.TELEGRAM_BOT_TOKEN = token;
-  process.env.NEXT_PUBLIC_SUPABASE_URL = "https://supabase.example.test";
-  process.env.SUPABASE_SECRET_KEY = "test-key";
-  t.after(() => { globalThis.fetch = oldFetch; process.env = env; });
+  process.env.API_KEY = apiKey;
+  process.env.OWNER_USER_ID = "10";
+  t.after(() => { setQueryExecutorForTest(null); process.env = env; });
 
   const accounts = [
     { id: 1, telegram_user_id: 10, account_type: "card", balance_cents: -15000 },
@@ -40,30 +37,36 @@ test("card statement API authenticates, isolates cards and records snapshots wit
   const beforeAccounts = structuredClone(accounts);
   const beforeTransactions = structuredClone(transactions);
   const statements: Record<string, unknown>[] = [{ id: 90, telegram_user_id: 20, account_id: 2, closing_date: "2024-02-29", due_date: "2024-03-20", original_amount_cents: 9000, remaining_amount_cents: 9000, payment_baseline: [] }];
-  globalThis.fetch = async (resource, options) => {
-    const url = new URL(typeof resource === "string" || resource instanceof URL ? resource : resource.url);
-    const table = url.pathname.split("/").pop();
-    const method = options?.method || "GET";
-    const params = JSON.parse(String(options?.body)) as Record<string, unknown>;
-    const json = (value: unknown, status = 200) => new Response(JSON.stringify(value), { status, headers: { "content-type": "application/json" } });
-    if (table === "read_card_statement_inputs") return json({ statements: statements.filter((s) => s.telegram_user_id === params.target_user_id && accounts.some((a) => a.id === s.account_id && a.telegram_user_id === s.telegram_user_id && a.account_type === "card")), payments: [] });
-    if (table === "rebaseline_legacy_card_statement") {
-      const statement = statements.find((s) => s.telegram_user_id === params.target_user_id && s.account_id === params.target_account_id && s.closing_date === params.target_closing_date && s.payment_baseline === null);
-      if (!statement) return json(null);
-      Object.assign(statement, { due_date: params.target_due_date, original_amount_cents: params.target_original_cents,
-        remaining_amount_cents: params.target_remaining_cents, payment_baseline: [] });
-      return json(statement.id);
+
+  setQueryExecutorForTest(async (sql, params = []) => {
+    if (sql.includes("read_card_statement_inputs")) {
+      const targetUserId = Number(params[0]);
+      return qr([{
+        data: {
+          statements: statements.filter((s) => s.telegram_user_id === targetUserId && accounts.some((a) => a.id === s.account_id && a.telegram_user_id === s.telegram_user_id && a.account_type === "card")),
+          payments: []
+        }
+      }]) as never;
     }
-    if (table === "create_card_statement_snapshot") {
-      if (!accounts.some((a) => a.telegram_user_id === params.target_user_id && a.id === params.target_account_id && a.account_type === "card")) return json(null);
-      if (statements.some((s) => s.telegram_user_id === params.target_user_id && s.account_id === params.target_account_id && s.closing_date === params.target_closing_date)) return json({ code: "23505" }, 409);
-      statements.push({ id: 91, telegram_user_id: params.target_user_id, account_id: params.target_account_id,
-        closing_date: params.target_closing_date, due_date: params.target_due_date, original_amount_cents: params.target_original_cents,
-        remaining_amount_cents: params.target_remaining_cents, payment_baseline: [] });
-      return json(91, 201);
+    if (sql.includes("rebaseline_legacy_card_statement")) {
+      const [targetUserId, targetAccountId, targetClosingDate, targetDueDate, targetOriginalCents, targetRemainingCents] = params;
+      const statement = statements.find((s) => s.telegram_user_id === targetUserId && s.account_id === targetAccountId && s.closing_date === targetClosingDate && s.payment_baseline === null);
+      if (!statement) return qr([{ id: null }]) as never;
+      Object.assign(statement, { due_date: targetDueDate, original_amount_cents: targetOriginalCents, remaining_amount_cents: targetRemainingCents, payment_baseline: [] });
+      return qr([{ id: statement.id }]) as never;
     }
-    throw new Error(`Unexpected database operation: ${method} ${url}`);
-  };
+    if (sql.includes("create_card_statement_snapshot")) {
+      const [targetUserId, targetAccountId, targetClosingDate, targetDueDate, targetOriginalCents, targetRemainingCents] = params;
+      if (!accounts.some((a) => a.telegram_user_id === targetUserId && a.id === targetAccountId && a.account_type === "card")) return qr([{ id: null }]) as never;
+      if (statements.some((s) => s.telegram_user_id === targetUserId && s.account_id === targetAccountId && s.closing_date === targetClosingDate)) {
+        const err = Object.assign(new Error("duplicate key"), { code: "23505" });
+        throw err;
+      }
+      statements.push({ id: 91, telegram_user_id: targetUserId, account_id: targetAccountId, closing_date: targetClosingDate, due_date: targetDueDate, original_amount_cents: targetOriginalCents, remaining_amount_cents: targetRemainingCents, payment_baseline: [] });
+      return qr([{ id: 91 }]) as never;
+    }
+    throw new Error(`Unexpected SQL: ${sql}`);
+  });
 
   assert.equal((await GET(request("GET"))).status, 401);
   assert.equal((await POST(request("POST", undefined, JSON.stringify(input)))).status, 401);
@@ -95,28 +98,25 @@ test("card statement API authenticates, isolates cards and records snapshots wit
   assert.equal((await POST(request("POST", 10, JSON.stringify({ ...input, replaceLegacy: true })))).status, 404);
 });
 
-
 test("authenticated reads reconcile grouped bank payments without modifying balances", async (t) => {
-  const oldFetch = globalThis.fetch;
   const env = { ...process.env };
-  process.env.TELEGRAM_BOT_TOKEN = token;
-  process.env.NEXT_PUBLIC_SUPABASE_URL = "https://supabase.example.test";
-  process.env.SUPABASE_SECRET_KEY = "test-key";
-  t.after(() => { globalThis.fetch = oldFetch; process.env = env; });
+  process.env.API_KEY = apiKey;
+  process.env.OWNER_USER_ID = "10";
+  t.after(() => { setQueryExecutorForTest(null); process.env = env; });
   const accounts = [{ id: 1, telegram_user_id: 10, account_type: "card", balance_cents: -4000 },
     { id: 2, telegram_user_id: 10, account_type: "bank", balance_cents: 4000 }];
   const statements = [{ id: 1, telegram_user_id: 10, account_id: 1, closing_date: "2024-01-31", due_date: "2024-02-20", original_amount_cents: 10000, remaining_amount_cents: 8000, payment_baseline: [{ groupId: "payment", amountCents: 3000 }] }];
-  // The historical group has no inferred attribution to the snapshot. Only
-  // the amount above its captured value is treated as a tracked payment.
   let amount = 3000;
-  globalThis.fetch = async (resource, options) => {
-    const url = new URL(typeof resource === "string" || resource instanceof URL ? resource : resource.url);
-    assert.equal(url.pathname.split("/").pop(), "read_card_statement_inputs");
-    const user = JSON.parse(String(options?.body)).target_user_id;
-    return new Response(JSON.stringify({ statements: user === 10 ? statements : [],
-      payments: user === 10 && amount ? [{ groupId: "payment", accountId: 1, amountCents: amount }] : [] }),
-      { headers: { "content-type": "application/json" } });
-  };
+  setQueryExecutorForTest(async (sql, params = []) => {
+    assert.match(sql, /read_card_statement_inputs/);
+    const user = Number(params[0]);
+    return qr([{
+      data: {
+        statements: user === 10 ? statements : [],
+        payments: user === 10 && amount ? [{ groupId: "payment", accountId: 1, amountCents: amount }] : []
+      }
+    }]) as never;
+  });
   const remaining = async (user: number) => (await (await GET(request("GET", user))).json()).statements;
   assert.equal((await remaining(10))[0].remainingAmountCents, 8000);
   assert.equal((await remaining(10))[0].remainingAmountCents, 8000);
@@ -132,20 +132,22 @@ test("authenticated reads reconcile grouped bank payments without modifying bala
 });
 
 test("statement API passes persisted capture order to reconciliation", async (t) => {
-  const oldFetch = globalThis.fetch;
   const env = { ...process.env };
-  process.env.TELEGRAM_BOT_TOKEN = token;
-  process.env.NEXT_PUBLIC_SUPABASE_URL = "https://supabase.example.test";
-  process.env.SUPABASE_SECRET_KEY = "test-key";
-  t.after(() => { globalThis.fetch = oldFetch; process.env = env; });
+  process.env.API_KEY = apiKey;
+  process.env.OWNER_USER_ID = "10";
+  t.after(() => { setQueryExecutorForTest(null); process.env = env; });
   const p = { groupId: "payment", accountId: 1, amountCents: 10000 };
-  globalThis.fetch = async () => new Response(JSON.stringify({
-    // IDs intentionally disagree with order, as can happen after re-entry.
-    statements: [
-      { id: 1, capture_order: 2, account_id: 1, closing_date: "2024-01-31", due_date: "2024-02-20", original_amount_cents: 10000, remaining_amount_cents: 10000, payment_baseline: [p] },
-      { id: 2, capture_order: 1, account_id: 1, closing_date: "2024-02-29", due_date: "2024-03-20", original_amount_cents: 10000, remaining_amount_cents: 10000, payment_baseline: [] }
-    ], payments: [p]
-  }), { headers: { "content-type": "application/json" } });
+  setQueryExecutorForTest(async () =>
+    qr([{
+      data: {
+        statements: [
+          { id: 1, capture_order: 2, account_id: 1, closing_date: "2024-01-31", due_date: "2024-02-20", original_amount_cents: 10000, remaining_amount_cents: 10000, payment_baseline: [p] },
+          { id: 2, capture_order: 1, account_id: 1, closing_date: "2024-02-29", due_date: "2024-03-20", original_amount_cents: 10000, remaining_amount_cents: 10000, payment_baseline: [] }
+        ],
+        payments: [p]
+      }
+    }]) as never
+  );
   const body = await (await GET(request("GET", 10))).json();
   assert.deepEqual(body.statements.map((s: { remainingAmountCents: number }) => s.remainingAmountCents), [10000, 0]);
 });

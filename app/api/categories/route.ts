@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { apiErrorResponse, authenticateRequest } from "@/lib/auth";
 import { addSubcategory, CategoryIdentityConflict, deleteCategoryBudgets, deleteCategoryMetadata, upsertCategory } from "@/lib/repository";
-import { requireEnv } from "@/lib/env";
-import { validateTelegramInitData } from "@/lib/telegram";
 import type { BudgetGroup } from "@/lib/repository";
 
 export const runtime = "nodejs";
@@ -10,7 +9,7 @@ const groups = new Set(["Needs", "Wants", "Savings"]);
 
 export async function POST(request: NextRequest) {
   try {
-    const userId = authenticatedUserId(request);
+    const { userId } = authenticateRequest(request);
     const body = await request.json();
     const action = String(body.action || "upsert-category");
     const sourceKey = String(body.sourceKey || "").trim();
@@ -52,13 +51,16 @@ export async function POST(request: NextRequest) {
     });
     return NextResponse.json({ ok: true, id });
   } catch (error) {
-    return NextResponse.json({ error: error instanceof Error ? error.message : "Unknown error" }, { status: error instanceof CategoryIdentityConflict ? 409 : 401 });
+    if (error instanceof CategoryIdentityConflict) {
+      return NextResponse.json({ error: error.message }, { status: 409 });
+    }
+    return apiErrorResponse(error);
   }
 }
 
 export async function DELETE(request: NextRequest) {
   try {
-    const userId = authenticatedUserId(request);
+    const { userId } = authenticateRequest(request);
     const sourceKey = String(request.nextUrl.searchParams.get("sourceKey") || "").trim();
     const sourceName = String(request.nextUrl.searchParams.get("sourceName") || "").trim();
     const month = String(request.nextUrl.searchParams.get("month") || "").trim();
@@ -73,12 +75,9 @@ export async function DELETE(request: NextRequest) {
 
     return NextResponse.json({ ok: true });
   } catch (error) {
-    return NextResponse.json({ error: error instanceof Error ? error.message : "Unknown error" }, { status: error instanceof CategoryIdentityConflict ? 409 : 401 });
+    if (error instanceof CategoryIdentityConflict) {
+      return NextResponse.json({ error: error.message }, { status: 409 });
+    }
+    return apiErrorResponse(error);
   }
-}
-
-function authenticatedUserId(request: NextRequest) {
-  const initData = request.headers.get("x-telegram-init-data") || "";
-  const { user } = validateTelegramInitData(initData, requireEnv("TELEGRAM_BOT_TOKEN"));
-  return user.id;
 }

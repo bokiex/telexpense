@@ -18,5 +18,10 @@ export async function launchAuthenticated(page: Page, initData: string): Promise
   // Telegram reads the launch fragment on reload; do not put credentials in page.goto.
   await page.evaluate((data) => { window.location.hash = new URLSearchParams({ tgWebAppData: data }).toString(); }, initData);
   await page.reload();
-  expect(await page.evaluate((data) => window.Telegram?.WebApp?.initData === data, initData)).toBe(true);
+  expect(
+    await page.evaluate((data) => {
+      const telegram = (window as unknown as { Telegram?: { WebApp?: { initData?: string } } }).Telegram;
+      return telegram?.WebApp?.initData === data;
+    }, initData)
+  ).toBe(true);
 }

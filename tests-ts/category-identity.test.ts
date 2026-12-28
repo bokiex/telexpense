@@ -1,73 +1,68 @@
 import assert from "node:assert/strict";
-import { createHmac } from "node:crypto";
 import test from "node:test";
+import type { QueryResult, QueryResultRow } from "pg";
 import { NextRequest } from "next/server";
 import { POST, DELETE } from "../app/api/categories/route";
+import { setQueryExecutorForTest } from "../lib/db";
 
-const token = "category-test-token";
-function initData(userId: number) {
-  const params = new URLSearchParams({ auth_date: String(Math.floor(Date.now() / 1000)), user: JSON.stringify({ id: userId }) });
-  const check = [...params.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => `${k}=${v}`).join("\n");
-  const secret = createHmac("sha256", "WebAppData").update(token).digest();
-  params.set("hash", createHmac("sha256", secret).update(check).digest("hex"));
-  return params.toString();
+const apiKey = "category-test-api-key";
+const values = { sourceKey: "food-drink", sourceName: "food drink", name: "Food drink", group: "Needs", color: "#abcdef", icon: "Wallet" };
+
+function request(method: "POST" | "DELETE", user: number, body: typeof values & { action?: string; subcategoryName?: string } = values) {
+  process.env.OWNER_USER_ID = String(user);
+  const qs = method === "DELETE" ? `?${new URLSearchParams({ sourceKey: body.sourceKey, sourceName: body.sourceName, month: "2024-01" })}` : "";
+  return new NextRequest(`https://example.test/api/categories${qs}`, {
+    method,
+    headers: { "x-api-key": apiKey, "content-type": "application/json" },
+    ...(method === "POST" ? { body: JSON.stringify(body) } : {})
+  });
 }
 
-const values = { sourceKey: "food-drink", sourceName: "food drink", name: "Food drink", group: "Needs", color: "#abcdef", icon: "Wallet" };
-function request(method: "POST" | "DELETE", user: number, body: typeof values & { action?: string; subcategoryName?: string } = values) {
-  const query = method === "DELETE" ? `?${new URLSearchParams({ sourceKey: body.sourceKey, sourceName: body.sourceName, month: "2024-01" })}` : "";
-  return new NextRequest(`https://example.test/api/categories${query}`, { method, headers: { "x-telegram-init-data": initData(user), "content-type": "application/json" }, ...(method === "POST" ? { body: JSON.stringify(body) } : {}) });
+function qr<T extends QueryResultRow>(rows: T[]): QueryResult<T> {
+  return { rows, command: "SELECT", rowCount: rows.length, oid: 0, fields: [] };
 }
 
 test("category key collisions cannot rename or alter an existing financial identity", async (t) => {
-  const oldFetch = globalThis.fetch;
   const env = { ...process.env };
-  process.env.TELEGRAM_BOT_TOKEN = token;
-  process.env.NEXT_PUBLIC_SUPABASE_URL = "https://supabase.example.test";
-  process.env.SUPABASE_SECRET_KEY = "test-key";
-  t.after(() => { globalThis.fetch = oldFetch; process.env = env; });
+  process.env.API_KEY = apiKey;
+  process.env.OWNER_USER_ID = "10";
+  t.after(() => { setQueryExecutorForTest(null); process.env = env; });
 
   const rows = [{ id: 1, telegram_user_id: 10, source_key: "food-drink", source_name: "food-drink", name: "Food-drink", budget_group: "Savings", color: "#123456", icon: "Wallet", active: true }];
   const before = structuredClone(rows);
   let race = false;
   let renameBeforeUpdate = false;
-  globalThis.fetch = async (resource, options) => {
-    const url = new URL(typeof resource === "string" || resource instanceof URL ? resource : resource.url);
-    const method = options?.method || "GET";
-    const table = url.pathname.split("/").pop();
-    const json = (value: unknown, status = 200) => new Response(JSON.stringify(value), { status, headers: { "content-type": "application/json" } });
-    if (table !== "categories") throw new Error(`Unexpected ${method} ${table}`);
-    const match = (row: typeof rows[number]) => ["id", "telegram_user_id", "source_key", "source_name"].every((key) => {
-      const filter = url.searchParams.get(key);
-      return !filter || String(row[key as keyof typeof row]) === filter.slice(3);
-    });
-    if (method === "GET") return json(rows.filter(match));
-    const payload = JSON.parse(String(options?.body));
-    if (method === "PATCH") {
-      assert.ok(!("source_name" in payload) && !("source_key" in payload));
+
+  setQueryExecutorForTest(async (sql, params = []) => {
+    if (sql.includes("select id, source_name from public.categories")) {
+      const [userId, sourceKey] = params;
+      return qr(rows.filter((r) => r.telegram_user_id === userId && r.source_key === sourceKey)) as never;
+    }
+    if (sql.includes("update public.categories")) {
+      const [userId, id, sourceKey, sourceName, name, budgetGroup, color, icon, active] = params;
       if (renameBeforeUpdate) {
         renameBeforeUpdate = false;
         const row = rows.find((item) => item.telegram_user_id === 20);
         assert.ok(row);
         row.source_name = "concurrently changed";
       }
-      const matching = rows.filter(match);
-      matching.forEach((row) => Object.assign(row, payload));
-      return json(matching);
+      const matching = rows.filter((r) => r.telegram_user_id === userId && r.id === id && r.source_key === sourceKey && r.source_name === sourceName);
+      matching.forEach((row) => Object.assign(row, { name, budget_group: budgetGroup, color, icon, active }));
+      return qr(matching.map((r) => ({ id: r.id }))) as never;
     }
-    if (method === "POST") {
+    if (sql.includes("insert into public.categories")) {
+      const [userId, sourceKey, sourceName, name, budgetGroup, color, icon, active] = params;
       if (race) { race = false; rows.push({ ...before[0], id: 3, telegram_user_id: 30 }); }
-      const existing = rows.find((row) => row.telegram_user_id === payload.telegram_user_id && row.source_key === payload.source_key);
+      const existing = rows.find((row) => row.telegram_user_id === userId && row.source_key === sourceKey);
       if (existing) {
-        if (url.searchParams.has("on_conflict")) return json({ code: "23503", message: "category source identity and owner are immutable" }, 409);
-        return json({ code: "23505", message: "duplicate key" }, 409);
+        throw Object.assign(new Error("duplicate key"), { code: "23505" });
       }
-      const row = { id: rows.length + 1, ...payload };
+      const row = { id: rows.length + 1, telegram_user_id: Number(userId), source_key: String(sourceKey), source_name: String(sourceName), name: String(name), budget_group: String(budgetGroup), color: String(color), icon: String(icon), active: Boolean(active) };
       rows.push(row);
-      return json([row], 201);
+      return qr([{ id: row.id }]) as never;
     }
-    throw new Error(`Unexpected ${method}`);
-  };
+    throw new Error(`Unexpected SQL: ${sql}`);
+  });
 
   const collision = await POST(request("POST", 10));
   assert.equal(collision.status, 409);

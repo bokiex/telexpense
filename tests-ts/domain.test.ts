@@ -16,8 +16,7 @@ import {
 } from "../lib/transactionCategory";
 import { displayTransferGroups, transferAccounts } from "../lib/transfer";
 import { isValidDate, isValidMonth, transactionAmountError } from "../lib/validation";
-import crypto from "node:crypto";
-import { validateTelegramInitData } from "../lib/telegram";
+import { parseOwnerUserId, validateApiKey } from "../lib/auth";
 import { resolveRecurringCategoryId, resolveRecurringSubcategoryId } from "../lib/recurringRule";
 
 test("transfers omit categories while expense and income still require them", () => {
@@ -165,19 +164,15 @@ test("transaction amounts enforce integer cents and kind sign invariants", () =>
   assert.match(transactionAmountError("expense", 1.5) || "", /integer/);
 });
 
-test("Telegram init data rejects future authentication dates", () => {
-  const token = "test-token";
-  const params = new URLSearchParams({
-    auth_date: String(Math.floor(Date.now() / 1000) + 60),
-    user: JSON.stringify({ id: 123 })
-  });
-  const dataCheckString = Array.from(params.entries())
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([key, value]) => `${key}=${value}`)
-    .join("\n");
-  const secret = crypto.createHmac("sha256", "WebAppData").update(token).digest();
-  params.set("hash", crypto.createHmac("sha256", secret).update(dataCheckString).digest("hex"));
-  assert.throws(() => validateTelegramInitData(params.toString(), token), /expired/);
+test("API key and owner user ID validation enforce exact secrets and positive integers", () => {
+  assert.equal(validateApiKey("secret-123", "secret-123"), true);
+  assert.equal(validateApiKey("  secret-123  ", "secret-123"), true);
+  assert.equal(validateApiKey("secret-124", "secret-123"), false);
+  assert.equal(validateApiKey("", "secret-123"), false);
+  assert.equal(validateApiKey("short", "much-longer-secret"), false);
+  assert.equal(parseOwnerUserId("123456789"), 123456789);
+  assert.throws(() => parseOwnerUserId("0"), /positive integer/);
+  assert.throws(() => parseOwnerUserId("abc"), /positive integer/);
 });
 
 test("generic transaction persistence rejects ungrouped transfers", () => {

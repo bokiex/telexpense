@@ -1,15 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireEnv } from "@/lib/env";
+import { apiErrorResponse, authenticateRequest } from "@/lib/auth";
 import { addTransferFields } from "@/lib/repository";
-import { validateTelegramInitData } from "@/lib/telegram";
 import { isValidDate } from "@/lib/validation";
 
 export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
   try {
-    const initData = request.headers.get("x-telegram-init-data") || "";
-    const { user } = validateTelegramInitData(initData, requireEnv("TELEGRAM_BOT_TOKEN"));
+    const { userId } = authenticateRequest(request);
     const body = await request.json();
     const fromAccountId = Number(body.fromAccountId);
     const toAccountId = Number(body.toAccountId);
@@ -25,7 +23,7 @@ export async function POST(request: NextRequest) {
     if (!Number.isSafeInteger(amountCents) || amountCents <= 0) return NextResponse.json({ error: "Amount must be a positive integer number of cents." }, { status: 400 });
     if (!isValidDate(occurredOn)) return NextResponse.json({ error: "Date must be a valid YYYY-MM-DD date." }, { status: 400 });
 
-    await addTransferFields(user.id, {
+    await addTransferFields(userId, {
       fromAccountId,
       toAccountId,
       description,
@@ -35,6 +33,6 @@ export async function POST(request: NextRequest) {
     });
     return NextResponse.json({ ok: true });
   } catch (error) {
-    return NextResponse.json({ error: error instanceof Error ? error.message : "Unknown error" }, { status: 401 });
+    return apiErrorResponse(error);
   }
 }

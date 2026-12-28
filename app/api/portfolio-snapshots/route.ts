@@ -1,14 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireEnv } from "@/lib/env";
+import { apiErrorResponse, authenticateRequest } from "@/lib/auth";
 import { upsertPortfolioSnapshot } from "@/lib/repository";
-import { validateTelegramInitData } from "@/lib/telegram";
 import { isValidMonth } from "@/lib/validation";
 
 export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
   try {
-    const userId = authenticatedUserId(request);
+    const { userId } = authenticateRequest(request);
     const body = await request.json();
     const accountId = Number(body.accountId);
     const month = String(body.month || "").trim();
@@ -27,12 +26,6 @@ export async function POST(request: NextRequest) {
     });
     return NextResponse.json({ ok: true });
   } catch (error) {
-    return NextResponse.json({ error: error instanceof Error ? error.message : "Unknown error" }, { status: 401 });
+    return apiErrorResponse(error);
   }
-}
-
-function authenticatedUserId(request: NextRequest) {
-  const initData = request.headers.get("x-telegram-init-data") || "";
-  const { user } = validateTelegramInitData(initData, requireEnv("TELEGRAM_BOT_TOKEN"));
-  return user.id;
 }

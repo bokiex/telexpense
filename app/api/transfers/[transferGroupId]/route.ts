@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { apiErrorResponse, authenticateRequest } from "@/lib/auth";
 import { deleteTransfer, updateTransferFields } from "@/lib/repository";
-import { validateTelegramInitData } from "@/lib/telegram";
-import { requireEnv } from "@/lib/env";
 import { isValidDate } from "@/lib/validation";
 
 export const runtime = "nodejs";
@@ -12,8 +11,7 @@ type RouteContext = {
 
 export async function PATCH(request: NextRequest, context: RouteContext) {
   try {
-    const initData = request.headers.get("x-telegram-init-data") || "";
-    const { user } = validateTelegramInitData(initData, requireEnv("TELEGRAM_BOT_TOKEN"));
+    const { userId } = authenticateRequest(request);
     const { transferGroupId } = await context.params;
     const body = await request.json();
     const fromAccountId = Number(body.fromAccountId);
@@ -31,28 +29,27 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
     if (!Number.isSafeInteger(amountCents) || amountCents <= 0) return NextResponse.json({ error: "Amount must be a positive integer number of cents." }, { status: 400 });
     if (!isValidDate(occurredOn)) return NextResponse.json({ error: "Date must be a valid YYYY-MM-DD date." }, { status: 400 });
 
-    await updateTransferFields(user.id, transferGroupId, {
+    await updateTransferFields(userId, transferGroupId, {
       fromAccountId, toAccountId, description,
       amountCents, occurredOn, savingsAllocation
     });
     return NextResponse.json({ ok: true });
   } catch (error) {
-    return NextResponse.json({ error: error instanceof Error ? error.message : "Unknown error" }, { status: 401 });
+    return apiErrorResponse(error);
   }
 }
 
 export async function DELETE(request: NextRequest, context: RouteContext) {
   try {
-    const initData = request.headers.get("x-telegram-init-data") || "";
-    const { user } = validateTelegramInitData(initData, requireEnv("TELEGRAM_BOT_TOKEN"));
+    const { userId } = authenticateRequest(request);
     const { transferGroupId } = await context.params;
     if (!isValidTransferGroupId(transferGroupId)) {
       return NextResponse.json({ error: "Transfer group is not valid." }, { status: 400 });
     }
-    await deleteTransfer(user.id, transferGroupId);
+    await deleteTransfer(userId, transferGroupId);
     return NextResponse.json({ ok: true });
   } catch (error) {
-    return NextResponse.json({ error: error instanceof Error ? error.message : "Unknown error" }, { status: 401 });
+    return apiErrorResponse(error);
   }
 }
 

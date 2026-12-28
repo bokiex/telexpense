@@ -188,6 +188,23 @@ select:focus-visible {
   padding: calc(18px + env(safe-area-inset-top)) 18px 14px;
 }
 
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.unlock-card {
+  margin-top: 24px;
+  padding: 20px;
+}
+
+.sheet-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
 .eyebrow {
   margin: 0;
   color: var(--muted);

@@ -1,14 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
+import { apiErrorResponse, authenticateRequest } from "@/lib/auth";
 import { deleteBudget, setBudget } from "@/lib/repository";
-import { validateTelegramInitData } from "@/lib/telegram";
-import { requireEnv } from "@/lib/env";
 import { isValidMonth } from "@/lib/validation";
 
 export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
   try {
-    const userId = authenticatedUserId(request);
+    const { userId } = authenticateRequest(request);
     const body = await request.json();
     const category = String(body.category || "").trim().toLowerCase();
     const month = String(body.month || "").trim();
@@ -29,13 +28,13 @@ export async function POST(request: NextRequest) {
     await setBudget(userId, category, month, amountCents, subcategoryId);
     return NextResponse.json({ ok: true });
   } catch (error) {
-    return errorResponse(error);
+    return apiErrorResponse(error);
   }
 }
 
 export async function DELETE(request: NextRequest) {
   try {
-    const userId = authenticatedUserId(request);
+    const { userId } = authenticateRequest(request);
     const category = String(request.nextUrl.searchParams.get("category") || "").trim().toLowerCase();
     const month = String(request.nextUrl.searchParams.get("month") || "").trim();
     const subcategoryParam = request.nextUrl.searchParams.get("subcategoryId");
@@ -50,16 +49,6 @@ export async function DELETE(request: NextRequest) {
     await deleteBudget(userId, category, month, subcategoryId);
     return NextResponse.json({ ok: true });
   } catch (error) {
-    return errorResponse(error);
+    return apiErrorResponse(error);
   }
-}
-
-function authenticatedUserId(request: NextRequest) {
-  const initData = request.headers.get("x-telegram-init-data") || "";
-  const { user } = validateTelegramInitData(initData, requireEnv("TELEGRAM_BOT_TOKEN"));
-  return user.id;
-}
-
-function errorResponse(error: unknown) {
-  return NextResponse.json({ error: error instanceof Error ? error.message : "Unknown error" }, { status: 401 });
 }

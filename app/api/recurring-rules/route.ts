@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireEnv } from "@/lib/env";
+import { apiErrorResponse, authenticateRequest } from "@/lib/auth";
 import { deleteRecurringRule, triggerDueRecurringTransactions, upsertRecurringRule } from "@/lib/repository";
-import { validateTelegramInitData } from "@/lib/telegram";
 import type { RecurringRuleType } from "@/lib/repository";
 
 export const runtime = "nodejs";
@@ -10,7 +9,7 @@ const ruleTypes = new Set(["subscription", "account_transfer", "investment_trans
 
 export async function POST(request: NextRequest) {
   try {
-    const userId = authenticatedUserId(request);
+    const { userId } = authenticateRequest(request);
     const body = await request.json();
     const id = body.id === null || body.id === undefined || body.id === "" ? null : Number(body.id);
     const name = String(body.name || "").trim();
@@ -57,28 +56,18 @@ export async function POST(request: NextRequest) {
     await triggerDueRecurringTransactions(userId);
     return NextResponse.json({ ok: true, id: savedId });
   } catch (error) {
-    return errorResponse(error);
+    return apiErrorResponse(error);
   }
 }
 
 export async function DELETE(request: NextRequest) {
   try {
-    const userId = authenticatedUserId(request);
+    const { userId } = authenticateRequest(request);
     const id = Number(request.nextUrl.searchParams.get("id"));
     if (!Number.isSafeInteger(id) || id <= 0) return NextResponse.json({ error: "Rule id is required." }, { status: 400 });
     await deleteRecurringRule(userId, id);
     return NextResponse.json({ ok: true });
   } catch (error) {
-    return errorResponse(error);
+    return apiErrorResponse(error);
   }
-}
-
-function authenticatedUserId(request: NextRequest) {
-  const initData = request.headers.get("x-telegram-init-data") || "";
-  const { user } = validateTelegramInitData(initData, requireEnv("TELEGRAM_BOT_TOKEN"));
-  return user.id;
-}
-
-function errorResponse(error: unknown) {
-  return NextResponse.json({ error: error instanceof Error ? error.message : "Unknown error" }, { status: 401 });
 }

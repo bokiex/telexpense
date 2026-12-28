@@ -4,7 +4,7 @@ import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { netWorthWithPortfolioValues } from "@/lib/finance";
 import { formatAmount } from "@/lib/amountFormat";
-import { createDashboardCache, telegramCacheUserId } from "@/lib/dashboardCache";
+import { createDashboardCache } from "@/lib/dashboardCache";
 import { applyCreatedTransaction } from "@/lib/dashboardTransaction";
 import {
   ArrowDownLeft,
@@ -21,6 +21,7 @@ import {
   Filter,
   Heart,
   Home,
+  KeyRound,
   List,
   Music,
   Pencil,
@@ -281,18 +282,31 @@ type ModalState =
   | { type: "add-category" }
   | { type: "edit-category"; categoryId: string }
   | { type: "add-subcategory"; categoryId: string }
-  | { type: "set-budget"; categoryId: string; subcategoryId?: string };
+  | { type: "set-budget"; categoryId: string; subcategoryId?: string }
+  | { type: "api-key" };
 
-declare global {
-  interface Window {
-    Telegram?: {
-      WebApp?: {
-        initData?: string;
-        ready: () => void;
-        expand: () => void;
-        themeParams?: Record<string, string>;
-      };
-    };
+const API_KEY_STORAGE = "telexpense_api_key";
+
+function getStoredApiKey() {
+  if (typeof window === "undefined") return "";
+  try {
+    return window.localStorage.getItem(API_KEY_STORAGE) || "";
+  } catch {
+    return "";
+  }
+}
+
+function setStoredApiKey(key: string) {
+  if (typeof window === "undefined") return;
+  try {
+    const trimmed = key.trim();
+    if (trimmed) {
+      window.localStorage.setItem(API_KEY_STORAGE, trimmed);
+    } else {
+      window.localStorage.removeItem(API_KEY_STORAGE);
+    }
+  } catch {
+    // Ignore storage quota/privacy-mode errors.
   }
 }
 
@@ -340,8 +354,7 @@ async function fetchHistoryPage(month: string, cursor: HistoryPage["nextCursor"]
 
 function dashboardCache() {
   try {
-    const id = telegramCacheUserId(window.Telegram?.WebApp?.initData || "");
-    return id === null ? null : createDashboardCache(window.localStorage, id);
+    return getStoredApiKey() ? createDashboardCache(window.localStorage, 0) : null;
   } catch {
     return null;
   }
@@ -354,6 +367,8 @@ export default function Dashboard() {
   const [modal, setModal] = useState<ModalState>({ type: "none" });
   const [balanceVisible, setBalanceVisible] = useState(true);
   const [error, setError] = useState("");
+  const [authRequired, setAuthRequired] = useState(false);
+  const [apiKeyDraft, setApiKeyDraft] = useState("");
   const [loading, setLoading] = useState(true);
   const [summaryRefreshing, setSummaryRefreshing] = useState(false);
   const [summarySavedAt, setSummarySavedAt] = useState<number | null>(null);
@@ -376,15 +391,17 @@ export default function Dashboard() {
   historyCursorRef.current = historyCursor;
 
   useEffect(() => {
-    const webApp = window.Telegram?.WebApp;
-    webApp?.ready();
-    webApp?.expand();
-  }, []);
-
-  useEffect(() => {
     let ignore = false;
     async function load() {
       setError("");
+      if (!getStoredApiKey()) {
+        if (!ignore) {
+          setAuthRequired(true);
+          setLoading(false);
+          setSummaryRefreshing(false);
+        }
+        return;
+      }
       const cache = dashboardCache();
       const cached = cache?.read<Summary>(month);
       if (cached && cached.value.month === month) {
@@ -400,6 +417,14 @@ export default function Dashboard() {
       setSummaryRefreshing(hasCurrentSummary);
       try {
         const response = await apiRequest(`/api/summary?month=${encodeURIComponent(month)}`, "GET");
+        if (response.status === 401) {
+          const body = await response.json().catch(() => null);
+          if (!ignore) {
+            setAuthRequired(true);
+            setError(body?.error || "Invalid API key.");
+          }
+          return;
+        }
         if (!response.ok) {
           const body = await response.json().catch(() => null);
           if (!ignore) setError(body?.error || "Could not load dashboard.");
@@ -407,6 +432,7 @@ export default function Dashboard() {
         }
         const data = (await response.json()) as Summary;
         if (!ignore) {
+          setAuthRequired(false);
           if (generation !== null && cache?.generation() !== generation) {
             setRefreshKey((value) => value + 1);
             return;
@@ -848,6 +874,33 @@ export default function Dashboard() {
     reload();
   }
 
+  function submitUnlock(event: FormEvent) {
+    event.preventDefault();
+    if (!apiKeyDraft.trim()) {
+      setError("Enter your API key.");
+      return;
+    }
+    setStoredApiKey(apiKeyDraft);
+    setApiKeyDraft("");
+    setAuthRequired(false);
+    setError("");
+    reload();
+  }
+
+  function updateApiKey(nextKey: string) {
+    setStoredApiKey(nextKey);
+    setModal({ type: "none" });
+    if (!nextKey.trim()) {
+      setSummary(null);
+      setAuthRequired(true);
+      setError("");
+      return;
+    }
+    setAuthRequired(false);
+    setError("");
+    reload();
+  }
+
   const tabs: { id: Tab; label: string; icon: ReactNode }[] = [
     { id: "home", label: "Add", icon: <Plus size={20} /> },
     { id: "transactions", label: "History", icon: <List size={20} /> },
@@ -855,15 +908,58 @@ export default function Dashboard() {
     { id: "accounts", label: "Accounts", icon: <Wallet size={20} /> }
   ];
 
+  if (authRequired) {
+    return (
+      <main className="mini-root">
+        <section className="phone-frame" aria-label="Unlock Telexpense">
+          <header className="mini-header">
+            <div>
+              <p className="eyebrow">Telexpense</p>
+              <p className="header-date">Enter your API key to unlock</p>
+            </div>
+          </header>
+          <div className="mini-content">
+            <Card className="unlock-card">
+              <form className="sheet-form" onSubmit={submitUnlock}>
+                <label className="field-label">
+                  API Key
+                  <Input
+                    type="password"
+                    autoComplete="current-password"
+                    placeholder="Paste your Railway API_KEY"
+                    value={apiKeyDraft}
+                    onChange={(event) => setApiKeyDraft(event.target.value)}
+                  />
+                </label>
+                {error ? <p className="form-error" role="alert">{friendlyError(error)}</p> : null}
+                <Button type="submit" variant="default">Unlock Dashboard</Button>
+              </form>
+            </Card>
+          </div>
+        </section>
+      </main>
+    );
+  }
+
   return (
     <main className="mini-root">
-      <section className="phone-frame" aria-label="Telexpense mini app" aria-hidden={modal.type !== "none" || undefined} inert={modal.type !== "none" || undefined}>
+      <section className="phone-frame" aria-label="Telexpense dashboard" aria-hidden={modal.type !== "none" || undefined} inert={modal.type !== "none" || undefined}>
         <header className="mini-header">
           <div>
             <p className="eyebrow">{headerTitle(activeTab, summary?.user)}</p>
             {activeTab !== "home" ? <p className="header-date">{new Date(`${month}-01T00:00:00`).toLocaleDateString("en-US", { month: "long", year: "numeric" })}</p> : null}
           </div>
-          <input className="mini-month" id="dashboard-month" name="month" type="month" value={month} aria-label="Month" onChange={(event) => setMonth(event.target.value || month)} />
+          <div className="header-controls">
+            <input className="mini-month" id="dashboard-month" name="month" type="month" value={month} aria-label="Month" onChange={(event) => setMonth(event.target.value || month)} />
+            <Button
+              type="button"
+              variant="icon"
+              aria-label="API key settings"
+              onClick={() => setModal({ type: "api-key" })}
+            >
+              <KeyRound size={18} />
+            </Button>
+          </div>
         </header>
 
         {error ? <div className="mini-error" role="alert">{friendlyError(error)} <Button variant="link" onClick={reload}>Retry</Button></div> : null}
@@ -1002,6 +1098,13 @@ export default function Dashboard() {
         <SubcategoryModal
           category={data.categories.find((category) => category.id === modal.categoryId)}
           onSave={addSubcategory}
+          onClose={() => setModal({ type: "none" })}
+        />
+      ) : null}
+
+      {modal.type === "api-key" ? (
+        <ApiKeyModal
+          onSave={updateApiKey}
           onClose={() => setModal({ type: "none" })}
         />
       ) : null}
@@ -2768,14 +2871,51 @@ function storedSubcategoryNumber(subcategoryId?: string) {
   return Number.isSafeInteger(id) && id > 0 ? id : null;
 }
 
+function ApiKeyModal({
+  onSave,
+  onClose
+}: {
+  onSave: (key: string) => void;
+  onClose: () => void;
+}) {
+  const [value, setValue] = useState(() => getStoredApiKey());
+
+  function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    onSave(value);
+  }
+
+  return (
+    <BottomSheet title="API Key" onClose={onClose}>
+      <form className="sheet-form" onSubmit={handleSubmit}>
+        <label className="field-label">
+          API Key (matches Railway API_KEY)
+          <Input
+            type="password"
+            autoComplete="current-password"
+            placeholder="Paste your API key"
+            value={value}
+            onChange={(event) => setValue(event.target.value)}
+          />
+        </label>
+        <div className="sheet-actions">
+          <Button type="button" variant="secondary" onClick={() => onSave("")}>Lock</Button>
+          <Button type="submit" variant="default">Save Key</Button>
+        </div>
+      </form>
+    </BottomSheet>
+  );
+}
+
 async function apiRequest(path: string, method: string, body?: unknown) {
-  const initData = window.Telegram?.WebApp?.initData || "";
+  const apiKey = getStoredApiKey();
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json"
+  };
+  if (apiKey) headers["X-API-Key"] = apiKey;
   const response = await fetch(path, {
     method,
-    headers: {
-      "Content-Type": "application/json",
-      "X-Telegram-Init-Data": initData
-    },
+    headers,
     body: body ? JSON.stringify(body) : undefined
   });
   if (response.ok && method !== "GET") dashboardCache()?.invalidate();
@@ -2890,6 +3030,5 @@ function headerTitle(tab: Tab, user?: Summary["user"]) {
 }
 
 function friendlyError(error: string) {
-  if (error.includes("Telegram init data")) return "Open this dashboard inside Telegram after configuring your Mini App.";
   return error;
 }

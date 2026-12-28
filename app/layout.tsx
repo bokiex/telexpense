@@ -1,25 +1,38 @@
 import type { Metadata, Viewport } from "next";
-import Script from "next/script";
+import { ServiceWorkerRegistrar } from "@/components/ServiceWorkerRegistrar";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Telexpense",
-  description: "Telegram expense tracker and budget dashboard"
+  description: "Personal expense tracker and budget dashboard",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Telexpense"
+  },
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" }
+    ],
+    apple: "/apple-touch-icon.png"
+  }
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  viewportFit: "cover"
+  viewportFit: "cover",
+  themeColor: "#167a50"
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <head>
-        <Script src="https://telegram.org/js/telegram-web-app.js?62" strategy="beforeInteractive" />
-      </head>
-      <body>{children}</body>
+      <body>
+        <ServiceWorkerRegistrar />
+        {children}
+      </body>
     </html>
   );
 }

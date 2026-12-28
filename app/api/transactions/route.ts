@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { apiErrorResponse, authenticateRequest } from "@/lib/auth";
 import { addTransactionFields } from "@/lib/repository";
-import { validateTelegramInitData } from "@/lib/telegram";
-import { requireEnv } from "@/lib/env";
 import type { ParsedTransaction } from "@/lib/parser";
 import {
   genericTransactionKindError,
@@ -16,8 +15,7 @@ const kinds = new Set(["expense", "income", "investment", "transfer"]);
 
 export async function POST(request: NextRequest) {
   try {
-    const initData = request.headers.get("x-telegram-init-data") || "";
-    const { user } = validateTelegramInitData(initData, requireEnv("TELEGRAM_BOT_TOKEN"));
+    const { userId } = authenticateRequest(request);
     const body = await request.json();
     const kind = String(body.kind || "").trim().toLowerCase();
     const category = transactionCategory(kind, body.category);
@@ -39,7 +37,7 @@ export async function POST(request: NextRequest) {
     if (amountError) return NextResponse.json({ error: amountError }, { status: 400 });
     if (!isValidDate(occurredOn)) return NextResponse.json({ error: "Date must be a valid YYYY-MM-DD date." }, { status: 400 });
 
-    const transaction = await addTransactionFields(user.id, {
+    const transaction = await addTransactionFields(userId, {
       kind: kind as ParsedTransaction["kind"],
       category,
       accountId,
@@ -50,6 +48,6 @@ export async function POST(request: NextRequest) {
     });
     return NextResponse.json({ ok: true, id: transaction.id, transaction });
   } catch (error) {
-    return NextResponse.json({ error: error instanceof Error ? error.message : "Unknown error" }, { status: 401 });
+    return apiErrorResponse(error);
   }
 }

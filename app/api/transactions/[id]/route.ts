@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { apiErrorResponse, authenticateRequest } from "@/lib/auth";
 import { deleteTransaction, updateTransactionFields } from "@/lib/repository";
-import { validateTelegramInitData } from "@/lib/telegram";
-import { requireEnv } from "@/lib/env";
 import type { ParsedTransaction } from "@/lib/parser";
 import {
   genericTransactionKindError,
@@ -20,7 +19,7 @@ type RouteContext = {
 
 export async function PATCH(request: NextRequest, context: RouteContext) {
   try {
-    const userId = authenticatedUserId(request);
+    const { userId } = authenticateRequest(request);
     const transactionId = await transactionIdFromContext(context);
     const body = await request.json();
     const kind = String(body.kind || "").trim().toLowerCase();
@@ -54,25 +53,19 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
     });
     return NextResponse.json({ ok: true });
   } catch (error) {
-    return errorResponse(error);
+    return apiErrorResponse(error);
   }
 }
 
 export async function DELETE(request: NextRequest, context: RouteContext) {
   try {
-    const userId = authenticatedUserId(request);
+    const { userId } = authenticateRequest(request);
     const transactionId = await transactionIdFromContext(context);
     await deleteTransaction(userId, transactionId);
     return NextResponse.json({ ok: true });
   } catch (error) {
-    return errorResponse(error);
+    return apiErrorResponse(error);
   }
-}
-
-function authenticatedUserId(request: NextRequest) {
-  const initData = request.headers.get("x-telegram-init-data") || "";
-  const { user } = validateTelegramInitData(initData, requireEnv("TELEGRAM_BOT_TOKEN"));
-  return user.id;
 }
 
 async function transactionIdFromContext(context: RouteContext) {
@@ -80,8 +73,4 @@ async function transactionIdFromContext(context: RouteContext) {
   const transactionId = Number(id);
   if (!Number.isSafeInteger(transactionId) || transactionId <= 0) throw new Error("Transaction id is not valid.");
   return transactionId;
-}
-
-function errorResponse(error: unknown) {
-  return NextResponse.json({ error: error instanceof Error ? error.message : "Unknown error" }, { status: 401 });
 }

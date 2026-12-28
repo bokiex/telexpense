@@ -2,19 +2,24 @@
 
 ## What is deployed
 
-The active product is the Next.js 15/React 19 application deployed as one Vercel
-project:
+The active product is a Next.js 15/React 19 PWA deployed as a Docker container
+on Railway with a Railway PostgreSQL database:
 
-- `app/page.tsx` renders the Telegram Mini App dashboard through
-  `components/Dashboard.tsx`.
+- `app/page.tsx` renders the PWA dashboard through `components/Dashboard.tsx`.
+- `app/manifest.ts` and `public/sw.js` provide the PWA manifest and service
+  worker.
 - `components/PendingButton.tsx` provides the shared in-place loading state and
   duplicate-submission guard for user-triggered asynchronous dashboard actions.
-- `app/api/telegram/webhook/route.ts` is the Telegram bot webhook.
+- `app/api/telegram/webhook/route.ts` is the Telegram bot webhook (commands and
+  notifications).
+- `app/api/shortcuts/transactions/route.ts` and `app/api/shortcuts/options/route.ts`
+  serve Apple Shortcuts (Apple Pay Wallet automations and quick-log shortcuts).
 - The other `app/api/**/route.ts` handlers are the dashboard's JSON API.
-- `lib/parser.ts` and `lib/budget.ts` contain domain rules; `lib/repository.ts`
-  owns Supabase access and summary calculations.
-- `supabase/schema.sql` is the Postgres schema applied through the Supabase SQL
-  editor. It includes additive statements for older deployed schemas.
+- `lib/parser.ts`, `lib/budget.ts`, and `lib/shortcuts.ts` contain domain rules;
+  `lib/db.ts` manages the `pg` connection pool; `lib/repository.ts` owns
+  PostgreSQL queries and summary calculations.
+- `db/schema.sql` is the idempotent PostgreSQL schema applied automatically on
+  container startup via `db/migrate.mjs` (`npm run db:migrate`).
 
 ## Local setup
 
@@ -23,37 +28,34 @@ Use Node.js with the committed `package-lock.json`:
 ```bash
 npm ci
 cp .env.example .env.local
+npm run db:migrate
 npm run dev
 ```
 
-The dashboard is available at `http://localhost:3000`, but a real Telegram Mini
-App needs an HTTPS URL (a Vercel deployment or tunnel) and valid Telegram
-`initData`.
+The dashboard is available at `http://localhost:3000`. Enter `API_KEY` on the
+unlock screen to authenticate requests.
 
 ## Environment and deployment
 
 Variables expected by the active application:
 
-- `TELEGRAM_BOT_TOKEN`: signs/validates Mini App requests and sends bot API
-  calls. Server-only.
-- `APP_BASE_URL`: public HTTPS origin used in dashboard buttons and webhook
-  setup. `dashboardKeyboard` falls back to `VERCEL_PROJECT_PRODUCTION_URL`.
-- `BUDGET_WARNING_RATIO`: optional webhook warning threshold; defaults to
-  `0.8`.
-- `NEXT_PUBLIC_SUPABASE_URL`: Supabase project URL. Despite the public prefix,
-  it is currently consumed by server-side repository code.
-- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: documented/project setup value; the
-  current dashboard does not query Supabase directly.
-- `SUPABASE_SECRET_KEY`: privileged server key. Older projects may instead use
-  `SUPABASE_SERVICE_ROLE_KEY`.
-- `CRON_SECRET`: bearer secret Vercel uses to authorize the recurring
-  materialization job.
+- `DATABASE_URL`: PostgreSQL connection string (Railway Postgres plugin).
+- `API_KEY`: shared secret validated via `X-API-Key` for all dashboard and
+  Apple Shortcuts API requests. Server-only; stored in browser `localStorage`
+  after the user enters it.
+- `OWNER_USER_ID`: positive integer `telegram_user_id` that scopes API-key
+  requests to the owner's financial data.
+- `TELEGRAM_BOT_TOKEN`: sends Telegram bot replies/notifications and handles
+  webhook callbacks. Server-only.
+- `APP_BASE_URL`: public HTTPS origin used in Telegram dashboard buttons and
+  webhook setup. `dashboardKeyboard` falls back to `RAILWAY_PUBLIC_DOMAIN`.
+- `BUDGET_WARNING_RATIO`: optional warning threshold; defaults to `0.8`.
+- `CRON_SECRET`: bearer secret authorizing `/api/jobs/recurring`.
 
-Never expose either Supabase privileged key in client components or responses.
-After applying `supabase/schema.sql` and deploying, point BotFather's Mini App
-at `$APP_BASE_URL/` and Telegram's webhook at
-`$APP_BASE_URL/api/telegram/webhook`. `/api/health` is the deployment smoke
-check.
+After deploying to Railway (via `Dockerfile` and `railway.toml`), point
+Telegram's webhook at `$APP_BASE_URL/api/telegram/webhook`. `/api/health` is
+the Railway healthcheck and verifies PostgreSQL connectivity. See
+`docs/railway-migration.md` and `docs/ios-shortcuts.md` for setup details.
 
 ## Data and API conventions
 
@@ -79,32 +81,28 @@ check.
   Savings-category expenses and investment transactions count toward budget
   progress and Savings progress, but not ordinary `spentCents` or projected
   ordinary spend.
-- User isolation is by `telegram_user_id`. Every dashboard API must validate
-  the `X-Telegram-Init-Data` header with `validateTelegramInitData`, then scope
-  every repository query/mutation to the resulting user ID.
-- The browser calls the Next.js API only. Server routes use the Supabase admin
-  client; RLS is enabled with no anonymous policies because the privileged key
-  bypasses RLS. Correct repository scoping is therefore a security boundary.
+- User isolation is by `telegram_user_id`. Every dashboard and shortcut API
+  must validate the `X-API-Key` header with `authenticateRequest` (`lib/auth.ts`),
+  then scope every repository query/mutation to the resulting `userId`.
+- The browser calls the Next.js API only. Server routes connect to PostgreSQL
+  via `lib/db.ts` (`pg` pool with `DATE` OID 1082 kept as `YYYY-MM-DD` strings).
+  Correct repository scoping by `telegram_user_id` is a security boundary.
 - Normalize categories/account keys to lowercase. All monetary values are SGD
   cents and no currency fields exist. Preserve newly added subcategory display casing while
   continuing to match subcategory identities case-insensitively after whitespace
   normalization. Dates must be real calendar dates in `YYYY-MM-DD`, and months
   must be valid calendar months in `YYYY-MM`.
 - Preserve the `@/` import alias, strict TypeScript, and `runtime = "nodejs"` on
-  handlers that use Node APIs such as `crypto`.
-- `lib/repository.ts` contains compatibility retries for partially upgraded
-  Supabase schemas. Do not remove them without confirming all deployed
-  databases have the new account and budget subcategory columns.
-- Keep `supabase/schema.sql` safe to re-run when evolving the schema, and update
+  handlers that use Node APIs such as `crypto` or `pg`.
+- Keep `db/schema.sql` safe to re-run when evolving the schema, and update
   repository types/queries and dashboard API payloads together.
 - Recurring materialization accepts a valid target month and includes rules whose
   scheduled day has passed; the daily job still requests the current UTC month.
   Non-transfer recurring rules store owned category and optional subcategory
   identities, while account transfers remain categoryless.
-- Evolve deployed data with versioned files created by `supabase migration new`;
-  keep `schema.sql` aligned for fresh installs. Summary GET triggers due recurring
-  materialization only for the authenticated user; the daily recurring job remains
-  the global fallback. Keep app-trigger materialization idempotent and user-scoped.
+- Summary GET triggers due recurring materialization only for the authenticated
+  user; `/api/jobs/recurring` remains the global fallback. Keep app-trigger
+  materialization idempotent and user-scoped.
 - Account balance signs are invariant: assets are positive, loan/card
   liabilities are negative, and debt-only UI converts liabilities to absolute
   positive display values.
@@ -114,22 +112,18 @@ check.
 
 ## Security sharp edges
 
-- Telegram Mini App `initData` is accepted for at most 24 hours and is the
-  authentication boundary; future timestamps and non-positive or non-integer
-  Telegram user IDs are rejected. Do not add development bypasses or accept a
-  user ID from request JSON/query parameters.
+- `X-API-Key` (validated with `crypto.timingSafeEqual` against `API_KEY`) is
+  the authentication boundary for dashboard and shortcut routes. Do not add
+  development bypasses or accept a user ID from request JSON/query parameters.
 - The active webhook receives public Telegram POST requests. User IDs from
   webhook payloads must be used only to scope the corresponding repository
   operation; do not trust them as proof of caller identity elsewhere.
-- All API handlers run with the Supabase privileged key. A missing
-  `.eq("telegram_user_id", userId)` can expose or mutate another user's
-  financial data even though RLS is enabled.
-- Do not log bot tokens, Supabase keys, raw `initData`, or financial payloads.
+- All API handlers run directly against PostgreSQL. A missing
+  `telegram_user_id` predicate in SQL can expose or mutate another user's
+  financial data.
+- Do not log bot tokens, `API_KEY`, `DATABASE_URL`, or financial payloads.
   Keep secret-bearing `.env*` files, `.next/`, and `node_modules/` untracked;
   keep the sanitized `.env.example` template tracked.
-- `APP_BASE_URL` controls a Telegram `web_app` link. Production values must be
-  the intended HTTPS origin; preview URLs should not silently replace the
-  production bot target.
 
 ## Validation
 

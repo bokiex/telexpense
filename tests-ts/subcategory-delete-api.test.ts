@@ -1,36 +1,39 @@
 import assert from "node:assert/strict";
-import { createHmac } from "node:crypto";
 import test from "node:test";
+import type { QueryResult, QueryResultRow } from "pg";
 import { NextRequest } from "next/server";
 import { DELETE } from "../app/api/subcategories/route";
+import { setQueryExecutorForTest } from "../lib/db";
 
-function signed(userId: number) {
-  const params = new URLSearchParams({ auth_date: String(Math.floor(Date.now() / 1000)), user: JSON.stringify({ id: userId }) });
-  const check = [...params.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => `${k}=${v}`).join("\n");
-  const secret = createHmac("sha256", "WebAppData").update("test-token").digest();
-  params.set("hash", createHmac("sha256", secret).update(check).digest("hex"));
-  return params.toString();
-}
+const apiKey = "subcat-test-key";
 
 function request(id: string, user?: number) {
-  return new NextRequest(`https://example.test/api/subcategories?id=${id}`, { method: "DELETE", headers: user ? { "x-telegram-init-data": signed(user) } : {} });
+  if (user !== undefined) process.env.OWNER_USER_ID = String(user);
+  return new NextRequest(`https://example.test/api/subcategories?id=${id}`, {
+    method: "DELETE",
+    headers: user ? { "x-api-key": apiKey } : {}
+  });
+}
+
+function qr<T extends QueryResultRow>(rows: T[]): QueryResult<T> {
+  return { rows, command: "SELECT", rowCount: rows.length, oid: 0, fields: [] };
 }
 
 test("subcategory deletion authenticates, validates and scopes the atomic RPC", async (t) => {
-  const oldFetch = globalThis.fetch;
   const env = { ...process.env };
-  process.env.TELEGRAM_BOT_TOKEN = "test-token";
-  process.env.NEXT_PUBLIC_SUPABASE_URL = "https://supabase.example.test";
-  process.env.SUPABASE_SECRET_KEY = "test-key";
-  t.after(() => { globalThis.fetch = oldFetch; process.env = env; });
+  process.env.API_KEY = apiKey;
+  process.env.OWNER_USER_ID = "10";
+  t.after(() => { setQueryExecutorForTest(null); process.env = env; });
+
   let result = "in_use";
   let calls = 0;
-  globalThis.fetch = async (resource, options) => {
+  setQueryExecutorForTest(async (sql, params = []) => {
     calls++;
-    assert.match(String(resource), /rpc\/delete_unused_subcategory/);
-    assert.deepEqual(JSON.parse(String(options?.body)), { p_user_id: 10, p_subcategory_id: 4 });
-    return new Response(JSON.stringify(result), { status: 200, headers: { "content-type": "application/json" } });
-  };
+    assert.match(sql, /delete_unused_subcategory/);
+    assert.deepEqual(params, [10, 4]);
+    return qr([{ status: result }]) as never;
+  });
+
   assert.equal((await DELETE(request("4"))).status, 401);
   for (const id of ["0", "-1", "1.5", "9007199254740992"]) assert.equal((await DELETE(request(id, 10))).status, 400);
   assert.equal(calls, 0);

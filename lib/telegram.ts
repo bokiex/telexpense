@@ -1,44 +1,8 @@
-import crypto from "node:crypto";
-
 export type TelegramUser = {
   id: number;
   first_name?: string;
   username?: string;
 };
-
-export function validateTelegramInitData(initData: string, botToken: string, maxAgeSeconds = 86400) {
-  const params = new URLSearchParams(initData);
-  const receivedHash = params.get("hash");
-  if (!receivedHash) throw new Error("Missing Telegram init data hash");
-  params.delete("hash");
-
-  const dataCheckString = Array.from(params.entries())
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([key, value]) => `${key}=${value}`)
-    .join("\n");
-
-  const secretKey = crypto.createHmac("sha256", "WebAppData").update(botToken).digest();
-  const expectedHash = crypto.createHmac("sha256", secretKey).update(dataCheckString).digest("hex");
-  if (!crypto.timingSafeEqual(Buffer.from(expectedHash), Buffer.from(receivedHash))) {
-    throw new Error("Invalid Telegram init data");
-  }
-
-  const authDate = Number(params.get("auth_date") || 0);
-  const ageSeconds = Math.floor(Date.now() / 1000) - authDate;
-  if (!Number.isSafeInteger(authDate) || authDate <= 0 || ageSeconds < 0 || ageSeconds > maxAgeSeconds) {
-    throw new Error("Telegram init data is expired");
-  }
-
-  const userValue = params.get("user");
-  if (!userValue) throw new Error("Telegram user is missing");
-  const user = JSON.parse(userValue) as TelegramUser;
-  if (!Number.isSafeInteger(user?.id) || user.id <= 0) throw new Error("Telegram user is invalid");
-
-  return {
-    user,
-    queryId: params.get("query_id")
-  };
-}
 
 export async function sendTelegramMessage(chatId: number, text: string, replyMarkup?: unknown) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
@@ -103,13 +67,13 @@ export async function editTelegramMessageReplyMarkup(chatId: number, messageId: 
 }
 
 export function dashboardKeyboard(extraRows: unknown[][] = []) {
-  const baseUrl = process.env.APP_BASE_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL || "";
+  const baseUrl = process.env.APP_BASE_URL || process.env.RAILWAY_PUBLIC_DOMAIN || "";
   if (!baseUrl || baseUrl.includes("your-public-domain.example")) {
     return extraRows.length ? { inline_keyboard: extraRows } : undefined;
   }
   const normalized = baseUrl.startsWith("http") ? baseUrl : `https://${baseUrl}`;
   return {
-    inline_keyboard: [[{ text: "Open dashboard", web_app: { url: normalized } }], ...extraRows]
+    inline_keyboard: [[{ text: "Open dashboard", url: normalized }], ...extraRows]
   };
 }
 
