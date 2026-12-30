@@ -262,6 +262,30 @@ create trigger seed_user_transaction_identities
 after insert on public.users
 for each row execute function public.seed_user_transaction_identities();
 
+-- Captured baselines establish the destination card role even if the card was
+-- reclassified. A captured source identity also establishes the bank role;
+-- source-less old baselines cannot establish a non-bank source was a payment.
+update public.transactions t
+set transfer_account_type = case
+  when t.amount_cents > 0 and exists (
+    select 1 from public.card_statement_snapshots s
+    where s.telegram_user_id = t.telegram_user_id and s.account_id = t.account_id
+      and s.payment_baseline @> jsonb_build_array(jsonb_build_object('groupId', t.transfer_group_id::text))
+  ) then 'card'
+  when t.amount_cents < 0 and exists (
+    select 1 from public.transactions destination
+    join public.card_statement_snapshots s
+      on s.telegram_user_id = t.telegram_user_id and s.account_id = destination.account_id
+    where destination.telegram_user_id = t.telegram_user_id
+      and destination.transfer_group_id = t.transfer_group_id and destination.amount_cents > 0
+      and s.payment_baseline @> jsonb_build_array(jsonb_build_object(
+        'groupId', t.transfer_group_id::text, 'sourceAccountId', t.account_id))
+  ) then 'bank'
+  else a.account_type end
+from public.accounts a
+where t.transfer_group_id is not null and t.transfer_account_type is null
+  and a.id = t.account_id and a.telegram_user_id = t.telegram_user_id;
+
 create or replace function public.capture_transfer_account_type()
 returns trigger
 language plpgsql
