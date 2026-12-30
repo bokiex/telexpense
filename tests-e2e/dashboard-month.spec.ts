@@ -19,6 +19,6 @@ test("a failed month change does not relabel the previous month's budget", async
   await page.getByRole("navigation", { name: "App sections" }).getByRole("button", { name: "Graphs" }).click();
   await expect(page.getByRole("region", { name: "Budget split" })).toContainText("S$123.45");
   await page.getByRole("button", { name: "Next month" }).click();
-  await expect(page.getByRole("alert")).toContainText("Could not load month.");
+  await expect(page.getByRole("alert").filter({ hasText: "Could not load month." })).toBeVisible();
   await expect(page.getByText("S$123.45", { exact: true })).toHaveCount(0);
 });
