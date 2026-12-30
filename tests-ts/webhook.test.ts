@@ -4,6 +4,10 @@ import { NextRequest } from "next/server";
 import { POST } from "../app/api/telegram/webhook/route";
 import { supabaseConciseCaptureStore } from "../lib/conciseCaptureStore";
 
+const secret = "synthetic-webhook-secret";
+const headers = { "X-Telegram-Bot-Api-Secret-Token": secret };
+process.env.TELEGRAM_WEBHOOK_SECRET = secret;
+
 test("Telegram offers and accepts a category-only choice", async (t) => {
   const oldToken = process.env.TELEGRAM_BOT_TOKEN;
   process.env.TELEGRAM_BOT_TOKEN = "test-token";
@@ -32,6 +36,7 @@ test("Telegram offers and accepts a category-only choice", async (t) => {
   });
   const callback = (data: string) => POST(new NextRequest("https://example.test/api/telegram/webhook", {
     method: "POST",
+    headers,
     body: JSON.stringify({ callback_query: { id: "callback", data, from: { id: 42 }, message: { chat: { id: 42 } } } })
   }));
   await callback("pc:abc:c:1");
@@ -71,6 +76,7 @@ test("predeployment child and account buttons ask users to resend", async (t) =>
   for (const data of ["pc:abc:s:10", "pc:abc:s:0", "pc:abc:a:8"]) {
     const response = await POST(new NextRequest("https://example.test/api/telegram/webhook", {
       method: "POST",
+      headers,
       body: JSON.stringify({ callback_query: { id: "callback", data, from: { id: 42 }, message: { chat: { id: 42 } } } })
     }));
     assert.equal(response.status, 200);
@@ -122,6 +128,7 @@ test("failed capture transitions give safe recovery instructions on retry", asyn
       const data = mode === "consume-account" ? "pc:abc:a:8:0" : "pc:abc:s:10:0";
       const callback = () => POST(new NextRequest("https://example.test/api/telegram/webhook", {
         method: "POST",
+        headers,
         body: JSON.stringify({ callback_query: { id: "callback", data, from: { id: 42 }, message: { chat: { id: 42 } } } })
       }));
       assert.equal((await callback()).status, 200);
@@ -135,12 +142,17 @@ test("failed capture transitions give safe recovery instructions on retry", asyn
   }
 });
 
-test("Telegram webhook accepts an update without a webhook secret", async () => {
-  const response = await POST(new NextRequest("https://example.test/api/telegram/webhook", {
-    method: "POST",
-    body: "{}"
-  }));
-
-  assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { ok: true });
+test("Telegram webhook rejects missing, invalid and unconfigured credentials", async () => {
+  const request = (credentials?: HeadersInit) => new NextRequest("https://example.test/api/telegram/webhook", {
+    method: "POST", headers: credentials, body: "{}"
+  });
+  assert.equal((await POST(request())).status, 401);
+  assert.equal((await POST(request({ "X-Telegram-Bot-Api-Secret-Token": "incorrect" }))).status, 401);
+  assert.equal((await POST(request(headers))).status, 200);
+  delete process.env.TELEGRAM_WEBHOOK_SECRET;
+  try {
+    assert.equal((await POST(request(headers))).status, 503);
+  } finally {
+    process.env.TELEGRAM_WEBHOOK_SECRET = secret;
+  }
 });

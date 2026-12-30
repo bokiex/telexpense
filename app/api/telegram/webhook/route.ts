@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { validateApiKey } from "@/lib/auth";
 import { budgetWarningText } from "@/lib/budget";
 import { optionalEnv } from "@/lib/env";
 import { isConciseTransactionMessage, parseConciseCommandMessage, parseConciseTransactionMessage, parseTransactionMessage } from "@/lib/parser";
@@ -32,7 +33,15 @@ import {
 export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
-  const update = await request.json();
+  const secret = optionalEnv("TELEGRAM_WEBHOOK_SECRET");
+  if (!secret) return NextResponse.json({ error: "Webhook is not configured." }, { status: 503 });
+  const provided = request.headers.get("X-Telegram-Bot-Api-Secret-Token") || "";
+  if (!validateApiKey(provided, secret)) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+
+  const update = await request.json().catch(() => null);
+  if (!update || typeof update !== "object" || Array.isArray(update)) {
+    return NextResponse.json({ error: "Invalid update." }, { status: 400 });
+  }
   if (update.callback_query) {
     await handleCallbackQuery(update.callback_query);
     return NextResponse.json({ ok: true });

@@ -9,6 +9,7 @@
    - `API_KEY`: generate a random secret (`openssl rand -hex 32`)
    - `OWNER_USER_ID`: your numeric Telegram user ID (from your `users` table)
    - `TELEGRAM_BOT_TOKEN`: existing bot token
+   - `TELEGRAM_WEBHOOK_SECRET`: a separate random secret for incoming webhook requests
    - `APP_BASE_URL`: `https://<your-service>.up.railway.app`
    - `CRON_SECRET`: random secret if you schedule `/api/jobs/recurring`
    - `BUDGET_WARNING_RATIO`: `0.8` (optional)
@@ -54,12 +55,17 @@ Grab the direct Postgres connection string from Supabase (**Project Settings -> 
 
 5. Delete `telexpense-data.sql` after verifying balances in the Railway PWA.
 
-## 3. Re-point the Telegram webhook
+## 3. Register the Telegram webhook secret
+
+Generate a separate URL-safe secret (for example, with `openssl rand -hex 32`),
+set it as `TELEGRAM_WEBHOOK_SECRET` on the app, and use the same value in
+Telegram's `secret_token` field. Coordinate these changes when upgrading:
+the app rejects webhook requests without the matching secret.
 
 ```bash
-curl -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/setWebhook" \
-  -H "Content-Type: application/json" \
-  -d "{\"url\":\"https://<your-service>.up.railway.app/api/telegram/webhook\"}"
+curl -fsS "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/setWebhook" \
+  --data-urlencode "url=${APP_BASE_URL%/}/api/telegram/webhook" \
+  --data-urlencode "secret_token=${TELEGRAM_WEBHOOK_SECRET}"
 ```
 
 ## 4. Install the PWA on iOS
