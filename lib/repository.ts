@@ -482,7 +482,7 @@ export async function updateTransaction(
   transaction: ParsedTransaction,
   resolved: ResolvedTransactionIdentity
 ) {
-  await query(
+  const { rowCount } = await query(
     `update public.transactions
         set kind = $3,
             category = $4,
@@ -491,7 +491,8 @@ export async function updateTransaction(
             account_id = $7,
             description = $8,
             amount_cents = $9
-      where telegram_user_id = $1 and id = $2`,
+      where telegram_user_id = $1 and id = $2
+        and transfer_group_id is null`,
     [
       telegramUserId,
       transactionId,
@@ -504,6 +505,7 @@ export async function updateTransaction(
       transaction.amountCents
     ]
   );
+  if (rowCount !== 1) throw new Error("Transaction is not available to edit.");
 }
 
 export async function updateTransactionFields(
