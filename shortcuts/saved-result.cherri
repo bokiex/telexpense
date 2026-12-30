@@ -1,0 +1,8 @@
+const result = getDictionary(response)
+const summary = getValue(result, "summary")
+if !summary {
+    const errorMessage = getValue(result, "error")
+    showNotification("No save confirmed. Check Telexpense before retrying. {errorMessage}", "Telexpense", false)
+    stop()
+}
+showNotification("{summary}", "Telexpense", false)

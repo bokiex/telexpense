@@ -70,6 +70,7 @@ test("parseShortcutAmountCents handles numeric and Apple Pay currency strings", 
   assert.equal(parseShortcutAmountCents(undefined, 990, "expense"), -990);
   assert.throws(() => parseShortcutAmountCents("free", undefined, "expense"), /Could not parse amount/);
   assert.throws(() => parseShortcutAmountCents(0, undefined, "expense"), /non-zero/);
+  assert.throws(() => parseShortcutAmountCents("21474836.48", undefined, "expense"), /too large/);
 });
 
 test("parseShortcutPayload supports quick text and structured Apple Pay payloads", () => {
@@ -80,6 +81,7 @@ test("parseShortcutPayload supports quick text and structured Apple Pay payloads
   assert.equal(quick.amountCents, -420);
   assert.equal(quick.description, "eat out");
   assert.equal(quick.accountHint, "dbs");
+  assert.equal(quick.accountKey, null);
   assert.equal(quick.occurredOn, "2026-12-28");
 
   const incomeQuick = parseShortcutPayload({ text: "/income 5000 salary @dbs" }, fixedNow);

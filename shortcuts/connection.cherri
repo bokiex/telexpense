@@ -1,0 +1,11 @@
+#question appURL "What is your Telexpense HTTPS URL (without a trailing slash)?" "https://example.invalid"
+#question apiKey "What is your Telexpense API key?" "REPLACE_ME"
+
+const baseURL = text(appURL)
+const key = text(apiKey)
+
+const validURL = matchText('^https://[^/\s?#@]+$', baseURL)
+if !validURL || !key || key == "REPLACE_ME" || baseURL == "https://example.invalid" {
+    showNotification("Set your Telexpense HTTPS URL and API key in the shortcut.", "Telexpense", false)
+    stop()
+}

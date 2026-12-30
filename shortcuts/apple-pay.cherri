@@ -1,0 +1,32 @@
+#define name Telexpense Apple Pay
+#define version 18
+#define inputs dictionary
+
+#include 'actions/text'
+#include 'actions/web'
+
+#question ledgerAccount "What is the Telexpense account key for this Wallet card?" "REPLACE_ME"
+
+if !ShortcutInput {
+    showNotification("Run this shortcut from a Wallet Transaction automation.", "Telexpense", false)
+    stop()
+}
+
+const wallet = getDictionary(ShortcutInput)
+const amount = getValue(wallet, "amount")
+const merchant = getValue(wallet, "merchant")
+if !amount {
+    showNotification("Apple Pay did not supply an amount. Nothing was saved.", "Telexpense", false)
+    stop()
+}
+
+#include 'connection.cherri'
+
+const accountKey = text(ledgerAccount)
+const response = jsonRequest("{baseURL}/api/shortcuts/transactions", "POST", {
+    "amount": "{amount}",
+    "merchant": "{merchant}",
+    "accountKey": "{accountKey}"
+}, {"X-API-Key": "{key}"})
+
+#include 'saved-result.cherri'

@@ -31,10 +31,10 @@ export async function POST(request: NextRequest) {
     const [categories, accounts, lastUsedAccountId] = await Promise.all([
       getStoredCategories(userId),
       getStoredAccounts(userId),
-      getLastUsedAccountId(userId)
+      input.accountKey === null ? getLastUsedAccountId(userId) : null
     ]);
 
-    const account = resolveShortcutAccount(input.accountHint, accounts, lastUsedAccountId);
+    const account = resolveShortcutAccount(input.accountHint, accounts, lastUsedAccountId, input.accountKey);
     const resolvedCategory = resolveShortcutCategory(input.categoryHint, input.subcategoryHint, categories);
 
     const usedUncategorisedFallback = !resolvedCategory.category;

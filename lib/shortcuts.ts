@@ -18,6 +18,7 @@ export type ShortcutTransactionRequest = {
   description?: string;
   merchant?: string;
   account?: string;
+  accountKey?: string;
   card?: string;
   category?: string;
   subcategory?: string;
@@ -30,6 +31,7 @@ export type NormalizedShortcutInput = {
   amountCents: number;
   description: string;
   accountHint: string | null;
+  accountKey: string | null;
   categoryHint: string | null;
   subcategoryHint: string | null;
   occurredOn: string;
@@ -96,6 +98,10 @@ export function parseShortcutAmountCents(rawAmount: unknown, rawAmountCents: unk
 
 export function parseShortcutPayload(body: ShortcutTransactionRequest, now = new Date()): NormalizedShortcutInput {
   const notify = body.notify !== false;
+  const accountKey = body.accountKey === undefined
+    ? null
+    : typeof body.accountKey === "string" ? body.accountKey.trim().toLowerCase() : "";
+  if (accountKey === "") throw new Error("accountKey must be a non-empty account key.");
   const rawDate = typeof body.occurredOn === "string" ? body.occurredOn.trim() : "";
   const occurredOn = rawDate ? (isValidDate(rawDate) ? rawDate : (() => { throw new Error("occurredOn must be a valid YYYY-MM-DD date."); })()) : todayInSingapore(now);
 
@@ -110,6 +116,7 @@ export function parseShortcutPayload(body: ShortcutTransactionRequest, now = new
         amountCents: parseShortcutAmountCents(undefined, concise.amountCents, concise.kind),
         description: concise.description,
         accountHint: concise.accountHint,
+        accountKey,
         categoryHint: concise.description,
         subcategoryHint: concise.description,
         occurredOn,
@@ -126,6 +133,7 @@ export function parseShortcutPayload(body: ShortcutTransactionRequest, now = new
       amountCents: parseShortcutAmountCents(undefined, parsed.amountCents, parsed.kind),
       description: parsed.description,
       accountHint: parsed.account,
+      accountKey,
       categoryHint: parsed.category,
       subcategoryHint: parsed.category,
       occurredOn,
@@ -148,6 +156,7 @@ export function parseShortcutPayload(body: ShortcutTransactionRequest, now = new
     amountCents,
     description,
     accountHint,
+    accountKey,
     categoryHint,
     subcategoryHint,
     occurredOn,
@@ -158,9 +167,16 @@ export function parseShortcutPayload(body: ShortcutTransactionRequest, now = new
 export function resolveShortcutAccount(
   accountHint: string | null,
   accounts: Omit<StoredAccount, "balanceCents">[],
-  lastUsedAccountId: number | null
+  lastUsedAccountId: number | null,
+  accountKey: string | null = null
 ): Omit<StoredAccount, "balanceCents"> {
   const active = accounts.filter((item) => item.active && item.id !== null);
+  if (accountKey !== null) {
+    const account = active.find((item) => item.accountKey === accountKey);
+    if (!account) throw new Error("No active account matches accountKey.");
+    return account;
+  }
+
   if (!active.length) {
     throw new Error("No active accounts exist. Add an account in the dashboard first.");
   }
