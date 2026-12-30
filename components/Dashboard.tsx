@@ -556,10 +556,11 @@ export default function Dashboard() {
     };
   }, [refreshKey]);
 
-  const data = useMemo(() => buildAppData(summary), [summary]);
+  const currentSummary = summary?.month === month ? summary : null;
+  const data = useMemo(() => buildAppData(currentSummary), [currentSummary]);
   const historyData = useMemo(
-    () => buildAppData(summary, history || summary?.recent),
-    [history, summary]
+    () => buildAppData(currentSummary, history || currentSummary?.recent),
+    [history, currentSummary]
   );
   const reload = () => {
     dashboardCache()?.invalidate();
@@ -935,7 +936,6 @@ export default function Dashboard() {
   }
 
   const view = TAB_CONTENT[activeTab];
-  const currentSummary = summary?.month === month ? summary : null;
 
   if (authRequired) {
     return (
@@ -990,7 +990,7 @@ export default function Dashboard() {
           {summaryRefreshing ? <div className="refresh-status" role="status">Updating dashboard</div> : null}
           {!loading && summarySavedAt !== null ? <div className="refresh-status">Updated {new Date(summarySavedAt).toLocaleString()}</div> : null}
           {loading ? <DashboardSkeleton /> : null}
-          {!loading && activeTab === "home" ? (
+          {!loading && currentSummary && activeTab === "home" ? (
             <HomeView
               data={data}
               month={month}
@@ -1004,7 +1004,7 @@ export default function Dashboard() {
               onRepeat={(tx) => setModal({ type: "add-transaction", repeat: tx })}
             />
           ) : null}
-          {!loading && activeTab === "transactions" ? (
+          {!loading && currentSummary && activeTab === "transactions" ? (
             <TransactionListView
               data={historyData}
               month={month}
@@ -1020,7 +1020,7 @@ export default function Dashboard() {
               onRetry={retryHistory}
             />
           ) : null}
-          {!loading && activeTab === "accounts" ? (
+          {!loading && currentSummary && activeTab === "accounts" ? (
             <AccountsView
               accounts={data.accounts}
               snapshots={summary?.portfolioSnapshots || []}
@@ -1034,7 +1034,7 @@ export default function Dashboard() {
               onDeleteRecurringRule={deleteRecurringRule}
             />
           ) : null}
-          {!loading && activeTab === "budget" ? (
+          {!loading && currentSummary && activeTab === "budget" ? (
             <BudgetView
               data={data}
               month={month}
@@ -1048,7 +1048,7 @@ export default function Dashboard() {
               onDeleteSubcategory={deleteSubcategory}
             />
           ) : null}
-          {!loading && activeTab === "graphs" ? (
+          {!loading && currentSummary && activeTab === "graphs" ? (
             <div className="graphs-view">
               <IncomeAllocationCard key={month} allocation={currentSummary?.incomeAllocation ?? EMPTY_ALLOCATION} />
               <BudgetSplitCard groups={GROUPS.map((group) => ({
