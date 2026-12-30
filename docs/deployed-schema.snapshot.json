@@ -1,0 +1,4007 @@
+{
+  "description": "Read-only catalog snapshot of the deployed public schema; metadata only, not an executable SQL dump.",
+  "captured_at": "2026-11-07T10:20:49.293Z",
+  "columns": [
+    {
+      "table_name": "accounts",
+      "column_name": "id",
+      "ordinal_position": 1,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "YES",
+      "identity_generation": "ALWAYS"
+    },
+    {
+      "table_name": "accounts",
+      "column_name": "telegram_user_id",
+      "ordinal_position": 2,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "accounts",
+      "column_name": "account_key",
+      "ordinal_position": 3,
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "accounts",
+      "column_name": "name",
+      "ordinal_position": 4,
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "accounts",
+      "column_name": "institution",
+      "ordinal_position": 5,
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "accounts",
+      "column_name": "account_type",
+      "ordinal_position": 6,
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": "'bank'::text",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "accounts",
+      "column_name": "opening_balance_cents",
+      "ordinal_position": 7,
+      "data_type": "integer",
+      "udt_name": "int4",
+      "is_nullable": "NO",
+      "column_default": "0",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "accounts",
+      "column_name": "color",
+      "ordinal_position": 9,
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": "'#60a5fa'::text",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "accounts",
+      "column_name": "icon",
+      "ordinal_position": 10,
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": "'Wallet'::text",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "accounts",
+      "column_name": "active",
+      "ordinal_position": 11,
+      "data_type": "boolean",
+      "udt_name": "bool",
+      "is_nullable": "NO",
+      "column_default": "true",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "accounts",
+      "column_name": "created_at",
+      "ordinal_position": 12,
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "accounts",
+      "column_name": "updated_at",
+      "ordinal_position": 13,
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "budgets",
+      "column_name": "id",
+      "ordinal_position": 1,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "YES",
+      "identity_generation": "ALWAYS"
+    },
+    {
+      "table_name": "budgets",
+      "column_name": "telegram_user_id",
+      "ordinal_position": 2,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "budgets",
+      "column_name": "category",
+      "ordinal_position": 3,
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "budgets",
+      "column_name": "month",
+      "ordinal_position": 4,
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "budgets",
+      "column_name": "amount_cents",
+      "ordinal_position": 5,
+      "data_type": "integer",
+      "udt_name": "int4",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "column_name": "id",
+      "ordinal_position": 1,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "YES",
+      "identity_generation": "ALWAYS"
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "column_name": "telegram_user_id",
+      "ordinal_position": 2,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "column_name": "account_id",
+      "ordinal_position": 3,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "column_name": "closing_date",
+      "ordinal_position": 4,
+      "data_type": "date",
+      "udt_name": "date",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "column_name": "due_date",
+      "ordinal_position": 5,
+      "data_type": "date",
+      "udt_name": "date",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "column_name": "original_amount_cents",
+      "ordinal_position": 6,
+      "data_type": "integer",
+      "udt_name": "int4",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "column_name": "remaining_amount_cents",
+      "ordinal_position": 7,
+      "data_type": "integer",
+      "udt_name": "int4",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "column_name": "created_at",
+      "ordinal_position": 8,
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "column_name": "payment_baseline",
+      "ordinal_position": 9,
+      "data_type": "jsonb",
+      "udt_name": "jsonb",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "column_name": "capture_order",
+      "ordinal_position": 10,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "is_nullable": "NO",
+      "column_default": "nextval('card_statement_capture_order_seq'::regclass)",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "categories",
+      "column_name": "id",
+      "ordinal_position": 1,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "YES",
+      "identity_generation": "ALWAYS"
+    },
+    {
+      "table_name": "categories",
+      "column_name": "telegram_user_id",
+      "ordinal_position": 2,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "categories",
+      "column_name": "source_key",
+      "ordinal_position": 3,
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "categories",
+      "column_name": "source_name",
+      "ordinal_position": 4,
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "categories",
+      "column_name": "name",
+      "ordinal_position": 5,
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "categories",
+      "column_name": "budget_group",
+      "ordinal_position": 6,
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": "'Needs'::text",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "categories",
+      "column_name": "color",
+      "ordinal_position": 7,
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": "'#4ade80'::text",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "categories",
+      "column_name": "icon",
+      "ordinal_position": 8,
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": "'Wallet'::text",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "categories",
+      "column_name": "created_at",
+      "ordinal_position": 9,
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "categories",
+      "column_name": "updated_at",
+      "ordinal_position": 10,
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "categories",
+      "column_name": "active",
+      "ordinal_position": 11,
+      "data_type": "boolean",
+      "udt_name": "bool",
+      "is_nullable": "NO",
+      "column_default": "true",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "column_name": "token",
+      "ordinal_position": 1,
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "column_name": "telegram_user_id",
+      "ordinal_position": 2,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "column_name": "description",
+      "ordinal_position": 3,
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "column_name": "amount_cents",
+      "ordinal_position": 4,
+      "data_type": "integer",
+      "udt_name": "int4",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "column_name": "category_id",
+      "ordinal_position": 6,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "column_name": "subcategory_id",
+      "ordinal_position": 7,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "column_name": "expires_at",
+      "ordinal_position": 8,
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "column_name": "created_at",
+      "ordinal_position": 9,
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "column_name": "kind",
+      "ordinal_position": 10,
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": "'expense'::text",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "column_name": "account_id",
+      "ordinal_position": 11,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "column_name": "id",
+      "ordinal_position": 1,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "YES",
+      "identity_generation": "ALWAYS"
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "column_name": "telegram_user_id",
+      "ordinal_position": 2,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "column_name": "account_id",
+      "ordinal_position": 3,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "column_name": "month",
+      "ordinal_position": 4,
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "column_name": "portfolio_value_cents",
+      "ordinal_position": 5,
+      "data_type": "integer",
+      "udt_name": "int4",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "column_name": "created_at",
+      "ordinal_position": 7,
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "column_name": "updated_at",
+      "ordinal_position": 8,
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "column_name": "id",
+      "ordinal_position": 1,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "YES",
+      "identity_generation": "ALWAYS"
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "column_name": "telegram_user_id",
+      "ordinal_position": 2,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "column_name": "recurring_rule_id",
+      "ordinal_position": 3,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "column_name": "month",
+      "ordinal_position": 4,
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "column_name": "transfer_group_id",
+      "ordinal_position": 5,
+      "data_type": "uuid",
+      "udt_name": "uuid",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "column_name": "created_at",
+      "ordinal_position": 6,
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "recurring_rules",
+      "column_name": "id",
+      "ordinal_position": 1,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "YES",
+      "identity_generation": "ALWAYS"
+    },
+    {
+      "table_name": "recurring_rules",
+      "column_name": "telegram_user_id",
+      "ordinal_position": 2,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "recurring_rules",
+      "column_name": "name",
+      "ordinal_position": 3,
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "recurring_rules",
+      "column_name": "rule_type",
+      "ordinal_position": 4,
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "recurring_rules",
+      "column_name": "amount_cents",
+      "ordinal_position": 5,
+      "data_type": "integer",
+      "udt_name": "int4",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "recurring_rules",
+      "column_name": "category",
+      "ordinal_position": 7,
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "recurring_rules",
+      "column_name": "from_account_id",
+      "ordinal_position": 8,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "recurring_rules",
+      "column_name": "to_account_id",
+      "ordinal_position": 9,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "recurring_rules",
+      "column_name": "day_of_month",
+      "ordinal_position": 10,
+      "data_type": "integer",
+      "udt_name": "int4",
+      "is_nullable": "NO",
+      "column_default": "1",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "recurring_rules",
+      "column_name": "active",
+      "ordinal_position": 11,
+      "data_type": "boolean",
+      "udt_name": "bool",
+      "is_nullable": "NO",
+      "column_default": "true",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "recurring_rules",
+      "column_name": "created_at",
+      "ordinal_position": 12,
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "recurring_rules",
+      "column_name": "updated_at",
+      "ordinal_position": 13,
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "recurring_rules",
+      "column_name": "category_id",
+      "ordinal_position": 14,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "recurring_rules",
+      "column_name": "subcategory_id",
+      "ordinal_position": 15,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "subcategories",
+      "column_name": "id",
+      "ordinal_position": 1,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "YES",
+      "identity_generation": "ALWAYS"
+    },
+    {
+      "table_name": "subcategories",
+      "column_name": "telegram_user_id",
+      "ordinal_position": 2,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "subcategories",
+      "column_name": "category_id",
+      "ordinal_position": 3,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "subcategories",
+      "column_name": "name",
+      "ordinal_position": 4,
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "subcategories",
+      "column_name": "created_at",
+      "ordinal_position": 5,
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "transactions",
+      "column_name": "id",
+      "ordinal_position": 1,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "YES",
+      "identity_generation": "ALWAYS"
+    },
+    {
+      "table_name": "transactions",
+      "column_name": "telegram_user_id",
+      "ordinal_position": 2,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "transactions",
+      "column_name": "kind",
+      "ordinal_position": 3,
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "transactions",
+      "column_name": "category",
+      "ordinal_position": 4,
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "transactions",
+      "column_name": "description",
+      "ordinal_position": 6,
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "transactions",
+      "column_name": "amount_cents",
+      "ordinal_position": 7,
+      "data_type": "integer",
+      "udt_name": "int4",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "transactions",
+      "column_name": "occurred_on",
+      "ordinal_position": 9,
+      "data_type": "date",
+      "udt_name": "date",
+      "is_nullable": "NO",
+      "column_default": "CURRENT_DATE",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "transactions",
+      "column_name": "created_at",
+      "ordinal_position": 10,
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "transactions",
+      "column_name": "account_id",
+      "ordinal_position": 11,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "transactions",
+      "column_name": "transfer_group_id",
+      "ordinal_position": 13,
+      "data_type": "uuid",
+      "udt_name": "uuid",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "transactions",
+      "column_name": "recurring_rule_id",
+      "ordinal_position": 14,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "transactions",
+      "column_name": "category_id",
+      "ordinal_position": 15,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "transactions",
+      "column_name": "subcategory_id",
+      "ordinal_position": 16,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "transactions",
+      "column_name": "savings_allocation",
+      "ordinal_position": 17,
+      "data_type": "boolean",
+      "udt_name": "bool",
+      "is_nullable": "NO",
+      "column_default": "false",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "transactions",
+      "column_name": "transfer_account_type",
+      "ordinal_position": 18,
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "users",
+      "column_name": "telegram_user_id",
+      "ordinal_position": 1,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "users",
+      "column_name": "first_name",
+      "ordinal_position": 2,
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "users",
+      "column_name": "username",
+      "ordinal_position": 3,
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_name": "users",
+      "column_name": "created_at",
+      "ordinal_position": 4,
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    }
+  ],
+  "constraints": [
+    {
+      "table_name": "accounts",
+      "conname": "accounts_account_type_check",
+      "contype": "c",
+      "definition": "CHECK ((account_type = ANY (ARRAY['cash'::text, 'bank'::text, 'card'::text, 'investment'::text, 'loan'::text, 'other'::text])))"
+    },
+    {
+      "table_name": "accounts",
+      "conname": "accounts_liability_opening_balance_check",
+      "contype": "c",
+      "definition": "CHECK (((account_type <> ALL (ARRAY['loan'::text, 'card'::text])) OR (opening_balance_cents <= 0)))"
+    },
+    {
+      "table_name": "accounts",
+      "conname": "accounts_pkey",
+      "contype": "p",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "accounts",
+      "conname": "accounts_telegram_user_id_account_key_key",
+      "contype": "u",
+      "definition": "UNIQUE (telegram_user_id, account_key)"
+    },
+    {
+      "table_name": "accounts",
+      "conname": "accounts_telegram_user_id_fkey",
+      "contype": "f",
+      "definition": "FOREIGN KEY (telegram_user_id) REFERENCES users(telegram_user_id) ON DELETE CASCADE"
+    },
+    {
+      "table_name": "budgets",
+      "conname": "budgets_pkey",
+      "contype": "p",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "budgets",
+      "conname": "budgets_telegram_user_id_category_month_key",
+      "contype": "u",
+      "definition": "UNIQUE (telegram_user_id, category, month)"
+    },
+    {
+      "table_name": "budgets",
+      "conname": "budgets_telegram_user_id_fkey",
+      "contype": "f",
+      "definition": "FOREIGN KEY (telegram_user_id) REFERENCES users(telegram_user_id) ON DELETE CASCADE"
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "conname": "card_statement_snapshots_account_id_closing_date_key",
+      "contype": "u",
+      "definition": "UNIQUE (account_id, closing_date)"
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "conname": "card_statement_snapshots_account_id_telegram_user_id_fkey",
+      "contype": "f",
+      "definition": "FOREIGN KEY (account_id, telegram_user_id) REFERENCES accounts(id, telegram_user_id) ON DELETE CASCADE"
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "conname": "card_statement_snapshots_check",
+      "contype": "c",
+      "definition": "CHECK (((remaining_amount_cents >= 0) AND (remaining_amount_cents <= original_amount_cents)))"
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "conname": "card_statement_snapshots_original_amount_cents_check",
+      "contype": "c",
+      "definition": "CHECK ((original_amount_cents >= 0))"
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "conname": "card_statement_snapshots_pkey",
+      "contype": "p",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "conname": "card_statement_snapshots_telegram_user_id_fkey",
+      "contype": "f",
+      "definition": "FOREIGN KEY (telegram_user_id) REFERENCES users(telegram_user_id) ON DELETE CASCADE"
+    },
+    {
+      "table_name": "categories",
+      "conname": "categories_budget_group_check",
+      "contype": "c",
+      "definition": "CHECK ((budget_group = ANY (ARRAY['Needs'::text, 'Wants'::text, 'Savings'::text])))"
+    },
+    {
+      "table_name": "categories",
+      "conname": "categories_pkey",
+      "contype": "p",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "categories",
+      "conname": "categories_telegram_user_id_fkey",
+      "contype": "f",
+      "definition": "FOREIGN KEY (telegram_user_id) REFERENCES users(telegram_user_id) ON DELETE CASCADE"
+    },
+    {
+      "table_name": "categories",
+      "conname": "categories_telegram_user_id_source_key_key",
+      "contype": "u",
+      "definition": "UNIQUE (telegram_user_id, source_key)"
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "conname": "pending_transaction_captures_account_id_fkey",
+      "contype": "f",
+      "definition": "FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE SET NULL"
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "conname": "pending_transaction_captures_category_id_fkey",
+      "contype": "f",
+      "definition": "FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE"
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "conname": "pending_transaction_captures_kind_check",
+      "contype": "c",
+      "definition": "CHECK ((kind = ANY (ARRAY['expense'::text, 'income'::text, 'investment'::text])))"
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "conname": "pending_transaction_captures_pkey",
+      "contype": "p",
+      "definition": "PRIMARY KEY (token)"
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "conname": "pending_transaction_captures_subcategory_id_fkey",
+      "contype": "f",
+      "definition": "FOREIGN KEY (subcategory_id) REFERENCES subcategories(id) ON DELETE CASCADE"
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "conname": "pending_transaction_captures_telegram_user_id_fkey",
+      "contype": "f",
+      "definition": "FOREIGN KEY (telegram_user_id) REFERENCES users(telegram_user_id) ON DELETE CASCADE"
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "conname": "portfolio_snapshots_account_id_fkey",
+      "contype": "f",
+      "definition": "FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE"
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "conname": "portfolio_snapshots_pkey",
+      "contype": "p",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "conname": "portfolio_snapshots_telegram_user_id_account_id_month_key",
+      "contype": "u",
+      "definition": "UNIQUE (telegram_user_id, account_id, month)"
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "conname": "portfolio_snapshots_telegram_user_id_fkey",
+      "contype": "f",
+      "definition": "FOREIGN KEY (telegram_user_id) REFERENCES users(telegram_user_id) ON DELETE CASCADE"
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "conname": "recurring_rule_runs_pkey",
+      "contype": "p",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "conname": "recurring_rule_runs_recurring_rule_id_fkey",
+      "contype": "f",
+      "definition": "FOREIGN KEY (recurring_rule_id) REFERENCES recurring_rules(id) ON DELETE CASCADE"
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "conname": "recurring_rule_runs_telegram_user_id_fkey",
+      "contype": "f",
+      "definition": "FOREIGN KEY (telegram_user_id) REFERENCES users(telegram_user_id) ON DELETE CASCADE"
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "conname": "recurring_rule_runs_telegram_user_id_recurring_rule_id_mont_key",
+      "contype": "u",
+      "definition": "UNIQUE (telegram_user_id, recurring_rule_id, month)"
+    },
+    {
+      "table_name": "recurring_rules",
+      "conname": "recurring_rules_category_id_fkey",
+      "contype": "f",
+      "definition": "FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL"
+    },
+    {
+      "table_name": "recurring_rules",
+      "conname": "recurring_rules_day_of_month_check",
+      "contype": "c",
+      "definition": "CHECK (((day_of_month >= 1) AND (day_of_month <= 31)))"
+    },
+    {
+      "table_name": "recurring_rules",
+      "conname": "recurring_rules_from_account_id_fkey",
+      "contype": "f",
+      "definition": "FOREIGN KEY (from_account_id) REFERENCES accounts(id) ON DELETE CASCADE"
+    },
+    {
+      "table_name": "recurring_rules",
+      "conname": "recurring_rules_pkey",
+      "contype": "p",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "recurring_rules",
+      "conname": "recurring_rules_rule_type_check",
+      "contype": "c",
+      "definition": "CHECK ((rule_type = ANY (ARRAY['subscription'::text, 'account_transfer'::text, 'investment_transfer'::text, 'loan_payment'::text])))"
+    },
+    {
+      "table_name": "recurring_rules",
+      "conname": "recurring_rules_subcategory_id_fkey",
+      "contype": "f",
+      "definition": "FOREIGN KEY (subcategory_id) REFERENCES subcategories(id) ON DELETE SET NULL"
+    },
+    {
+      "table_name": "recurring_rules",
+      "conname": "recurring_rules_telegram_user_id_fkey",
+      "contype": "f",
+      "definition": "FOREIGN KEY (telegram_user_id) REFERENCES users(telegram_user_id) ON DELETE CASCADE"
+    },
+    {
+      "table_name": "recurring_rules",
+      "conname": "recurring_rules_to_account_id_fkey",
+      "contype": "f",
+      "definition": "FOREIGN KEY (to_account_id) REFERENCES accounts(id) ON DELETE SET NULL"
+    },
+    {
+      "table_name": "subcategories",
+      "conname": "subcategories_category_id_fkey",
+      "contype": "f",
+      "definition": "FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE"
+    },
+    {
+      "table_name": "subcategories",
+      "conname": "subcategories_pkey",
+      "contype": "p",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "subcategories",
+      "conname": "subcategories_telegram_user_id_category_id_name_key",
+      "contype": "u",
+      "definition": "UNIQUE (telegram_user_id, category_id, name)"
+    },
+    {
+      "table_name": "subcategories",
+      "conname": "subcategories_telegram_user_id_fkey",
+      "contype": "f",
+      "definition": "FOREIGN KEY (telegram_user_id) REFERENCES users(telegram_user_id) ON DELETE CASCADE"
+    },
+    {
+      "table_name": "transactions",
+      "conname": "transactions_account_id_fkey",
+      "contype": "f",
+      "definition": "FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE SET NULL"
+    },
+    {
+      "table_name": "transactions",
+      "conname": "transactions_category_id_fkey",
+      "contype": "f",
+      "definition": "FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL"
+    },
+    {
+      "table_name": "transactions",
+      "conname": "transactions_category_required_unless_transfer",
+      "contype": "c",
+      "definition": "CHECK (((category IS NOT NULL) OR (transfer_group_id IS NOT NULL)))"
+    },
+    {
+      "table_name": "transactions",
+      "conname": "transactions_kind_check",
+      "contype": "c",
+      "definition": "CHECK ((kind = ANY (ARRAY['expense'::text, 'income'::text, 'investment'::text, 'transfer'::text])))"
+    },
+    {
+      "table_name": "transactions",
+      "conname": "transactions_pkey",
+      "contype": "p",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "transactions",
+      "conname": "transactions_recurring_rule_id_fkey",
+      "contype": "f",
+      "definition": "FOREIGN KEY (recurring_rule_id) REFERENCES recurring_rules(id) ON DELETE SET NULL"
+    },
+    {
+      "table_name": "transactions",
+      "conname": "transactions_subcategory_id_fkey",
+      "contype": "f",
+      "definition": "FOREIGN KEY (subcategory_id) REFERENCES subcategories(id) ON DELETE SET NULL"
+    },
+    {
+      "table_name": "transactions",
+      "conname": "transactions_telegram_user_id_fkey",
+      "contype": "f",
+      "definition": "FOREIGN KEY (telegram_user_id) REFERENCES users(telegram_user_id) ON DELETE CASCADE"
+    },
+    {
+      "table_name": "users",
+      "conname": "users_pkey",
+      "contype": "p",
+      "definition": "PRIMARY KEY (telegram_user_id)"
+    }
+  ],
+  "indexes": [
+    {
+      "tablename": "accounts",
+      "indexname": "accounts_id_telegram_user_id_idx",
+      "indexdef": "CREATE UNIQUE INDEX accounts_id_telegram_user_id_idx ON public.accounts USING btree (id, telegram_user_id)"
+    },
+    {
+      "tablename": "accounts",
+      "indexname": "accounts_pkey",
+      "indexdef": "CREATE UNIQUE INDEX accounts_pkey ON public.accounts USING btree (id)"
+    },
+    {
+      "tablename": "accounts",
+      "indexname": "accounts_telegram_user_id_account_key_key",
+      "indexdef": "CREATE UNIQUE INDEX accounts_telegram_user_id_account_key_key ON public.accounts USING btree (telegram_user_id, account_key)"
+    },
+    {
+      "tablename": "accounts",
+      "indexname": "accounts_user_canonical_key_uidx",
+      "indexdef": "CREATE UNIQUE INDEX accounts_user_canonical_key_uidx ON public.accounts USING btree (telegram_user_id, normalize_identity(account_key))"
+    },
+    {
+      "tablename": "accounts",
+      "indexname": "accounts_user_idx",
+      "indexdef": "CREATE INDEX accounts_user_idx ON public.accounts USING btree (telegram_user_id, account_key)"
+    },
+    {
+      "tablename": "budgets",
+      "indexname": "budgets_pkey",
+      "indexdef": "CREATE UNIQUE INDEX budgets_pkey ON public.budgets USING btree (id)"
+    },
+    {
+      "tablename": "budgets",
+      "indexname": "budgets_telegram_user_id_category_month_key",
+      "indexdef": "CREATE UNIQUE INDEX budgets_telegram_user_id_category_month_key ON public.budgets USING btree (telegram_user_id, category, month)"
+    },
+    {
+      "tablename": "budgets",
+      "indexname": "budgets_user_month_idx",
+      "indexdef": "CREATE INDEX budgets_user_month_idx ON public.budgets USING btree (telegram_user_id, month)"
+    },
+    {
+      "tablename": "card_statement_snapshots",
+      "indexname": "card_statement_snapshots_account_id_closing_date_key",
+      "indexdef": "CREATE UNIQUE INDEX card_statement_snapshots_account_id_closing_date_key ON public.card_statement_snapshots USING btree (account_id, closing_date)"
+    },
+    {
+      "tablename": "card_statement_snapshots",
+      "indexname": "card_statement_snapshots_pkey",
+      "indexdef": "CREATE UNIQUE INDEX card_statement_snapshots_pkey ON public.card_statement_snapshots USING btree (id)"
+    },
+    {
+      "tablename": "categories",
+      "indexname": "categories_pkey",
+      "indexdef": "CREATE UNIQUE INDEX categories_pkey ON public.categories USING btree (id)"
+    },
+    {
+      "tablename": "categories",
+      "indexname": "categories_telegram_user_id_source_key_key",
+      "indexdef": "CREATE UNIQUE INDEX categories_telegram_user_id_source_key_key ON public.categories USING btree (telegram_user_id, source_key)"
+    },
+    {
+      "tablename": "categories",
+      "indexname": "categories_user_canonical_key_uidx",
+      "indexdef": "CREATE UNIQUE INDEX categories_user_canonical_key_uidx ON public.categories USING btree (telegram_user_id, normalize_identity(source_key))"
+    },
+    {
+      "tablename": "categories",
+      "indexname": "categories_user_canonical_name_uidx",
+      "indexdef": "CREATE UNIQUE INDEX categories_user_canonical_name_uidx ON public.categories USING btree (telegram_user_id, normalize_identity(source_name))"
+    },
+    {
+      "tablename": "categories",
+      "indexname": "categories_user_idx",
+      "indexdef": "CREATE INDEX categories_user_idx ON public.categories USING btree (telegram_user_id, source_key)"
+    },
+    {
+      "tablename": "pending_transaction_captures",
+      "indexname": "pending_transaction_captures_pkey",
+      "indexdef": "CREATE UNIQUE INDEX pending_transaction_captures_pkey ON public.pending_transaction_captures USING btree (token)"
+    },
+    {
+      "tablename": "pending_transaction_captures",
+      "indexname": "pending_transaction_captures_user_expiry_idx",
+      "indexdef": "CREATE INDEX pending_transaction_captures_user_expiry_idx ON public.pending_transaction_captures USING btree (telegram_user_id, expires_at)"
+    },
+    {
+      "tablename": "portfolio_snapshots",
+      "indexname": "portfolio_snapshots_pkey",
+      "indexdef": "CREATE UNIQUE INDEX portfolio_snapshots_pkey ON public.portfolio_snapshots USING btree (id)"
+    },
+    {
+      "tablename": "portfolio_snapshots",
+      "indexname": "portfolio_snapshots_telegram_user_id_account_id_month_key",
+      "indexdef": "CREATE UNIQUE INDEX portfolio_snapshots_telegram_user_id_account_id_month_key ON public.portfolio_snapshots USING btree (telegram_user_id, account_id, month)"
+    },
+    {
+      "tablename": "portfolio_snapshots",
+      "indexname": "portfolio_snapshots_user_month_idx",
+      "indexdef": "CREATE INDEX portfolio_snapshots_user_month_idx ON public.portfolio_snapshots USING btree (telegram_user_id, month)"
+    },
+    {
+      "tablename": "recurring_rule_runs",
+      "indexname": "recurring_rule_runs_pkey",
+      "indexdef": "CREATE UNIQUE INDEX recurring_rule_runs_pkey ON public.recurring_rule_runs USING btree (id)"
+    },
+    {
+      "tablename": "recurring_rule_runs",
+      "indexname": "recurring_rule_runs_telegram_user_id_recurring_rule_id_mont_key",
+      "indexdef": "CREATE UNIQUE INDEX recurring_rule_runs_telegram_user_id_recurring_rule_id_mont_key ON public.recurring_rule_runs USING btree (telegram_user_id, recurring_rule_id, month)"
+    },
+    {
+      "tablename": "recurring_rule_runs",
+      "indexname": "recurring_rule_runs_user_month_idx",
+      "indexdef": "CREATE INDEX recurring_rule_runs_user_month_idx ON public.recurring_rule_runs USING btree (telegram_user_id, month)"
+    },
+    {
+      "tablename": "recurring_rules",
+      "indexname": "recurring_rules_pkey",
+      "indexdef": "CREATE UNIQUE INDEX recurring_rules_pkey ON public.recurring_rules USING btree (id)"
+    },
+    {
+      "tablename": "recurring_rules",
+      "indexname": "recurring_rules_user_idx",
+      "indexdef": "CREATE INDEX recurring_rules_user_idx ON public.recurring_rules USING btree (telegram_user_id, active)"
+    },
+    {
+      "tablename": "subcategories",
+      "indexname": "subcategories_pkey",
+      "indexdef": "CREATE UNIQUE INDEX subcategories_pkey ON public.subcategories USING btree (id)"
+    },
+    {
+      "tablename": "subcategories",
+      "indexname": "subcategories_telegram_user_id_category_id_name_key",
+      "indexdef": "CREATE UNIQUE INDEX subcategories_telegram_user_id_category_id_name_key ON public.subcategories USING btree (telegram_user_id, category_id, name)"
+    },
+    {
+      "tablename": "subcategories",
+      "indexname": "subcategories_user_canonical_name_uidx",
+      "indexdef": "CREATE UNIQUE INDEX subcategories_user_canonical_name_uidx ON public.subcategories USING btree (telegram_user_id, category_id, normalize_identity(name))"
+    },
+    {
+      "tablename": "subcategories",
+      "indexname": "subcategories_user_category_idx",
+      "indexdef": "CREATE INDEX subcategories_user_category_idx ON public.subcategories USING btree (telegram_user_id, category_id)"
+    },
+    {
+      "tablename": "transactions",
+      "indexname": "transactions_pkey",
+      "indexdef": "CREATE UNIQUE INDEX transactions_pkey ON public.transactions USING btree (id)"
+    },
+    {
+      "tablename": "transactions",
+      "indexname": "transactions_user_account_idx",
+      "indexdef": "CREATE INDEX transactions_user_account_idx ON public.transactions USING btree (telegram_user_id, account_id)"
+    },
+    {
+      "tablename": "transactions",
+      "indexname": "transactions_user_category_date_idx",
+      "indexdef": "CREATE INDEX transactions_user_category_date_idx ON public.transactions USING btree (telegram_user_id, category_id, occurred_on DESC, id DESC)"
+    },
+    {
+      "tablename": "transactions",
+      "indexname": "transactions_user_history_idx",
+      "indexdef": "CREATE INDEX transactions_user_history_idx ON public.transactions USING btree (telegram_user_id, occurred_on DESC, id DESC)"
+    },
+    {
+      "tablename": "transactions",
+      "indexname": "transactions_user_month_idx",
+      "indexdef": "CREATE INDEX transactions_user_month_idx ON public.transactions USING btree (telegram_user_id, occurred_on DESC)"
+    },
+    {
+      "tablename": "transactions",
+      "indexname": "transactions_user_recurring_idx",
+      "indexdef": "CREATE INDEX transactions_user_recurring_idx ON public.transactions USING btree (telegram_user_id, recurring_rule_id)"
+    },
+    {
+      "tablename": "transactions",
+      "indexname": "transactions_user_subcategory_date_idx",
+      "indexdef": "CREATE INDEX transactions_user_subcategory_date_idx ON public.transactions USING btree (telegram_user_id, subcategory_id, occurred_on DESC, id DESC)"
+    },
+    {
+      "tablename": "transactions",
+      "indexname": "transactions_user_transfer_group_idx",
+      "indexdef": "CREATE INDEX transactions_user_transfer_group_idx ON public.transactions USING btree (telegram_user_id, transfer_group_id)"
+    },
+    {
+      "tablename": "users",
+      "indexname": "users_pkey",
+      "indexdef": "CREATE UNIQUE INDEX users_pkey ON public.users USING btree (telegram_user_id)"
+    }
+  ],
+  "functions": [
+    {
+      "proname": "account_transaction_balances",
+      "args": "target_user_id bigint",
+      "prosecdef": false,
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "definition": "CREATE OR REPLACE FUNCTION public.account_transaction_balances(target_user_id bigint)\n RETURNS TABLE(account_id bigint, balance_cents bigint)\n LANGUAGE sql\n STABLE\n SET search_path TO 'public'\nAS $function$\n  select t.account_id, coalesce(sum(t.amount_cents), 0)::bigint\n  from public.transactions t\n  where t.telegram_user_id = target_user_id and t.account_id is not null\n  group by t.account_id\n$function$\n"
+    },
+    {
+      "proname": "capture_transfer_account_type",
+      "args": "",
+      "prosecdef": false,
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "definition": "CREATE OR REPLACE FUNCTION public.capture_transfer_account_type()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\r\nbegin\r\n  if new.transfer_group_id is null then\r\n    new.transfer_account_type := null;\r\n  elsif tg_op = 'INSERT' or old.account_id is distinct from new.account_id\r\n      or old.transfer_group_id is distinct from new.transfer_group_id\r\n      or old.telegram_user_id is distinct from new.telegram_user_id then\r\n    select a.account_type into new.transfer_account_type from public.accounts a\r\n    where a.id = new.account_id and a.telegram_user_id = new.telegram_user_id;\r\n  end if;\r\n  return new;\r\nend;\r\n$function$\n"
+    },
+    {
+      "proname": "card_statement_payment_baseline",
+      "args": "target_user_id bigint, target_account_id bigint",
+      "prosecdef": false,
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "definition": "CREATE OR REPLACE FUNCTION public.card_statement_payment_baseline(target_user_id bigint, target_account_id bigint)\n RETURNS jsonb\n LANGUAGE sql\n STABLE\n SET search_path TO ''\nAS $function$\r\n  select coalesce(jsonb_agg(jsonb_build_object('groupId', p.group_id, 'amountCents', p.amount_cents,\r\n    'sourceAccountId', t.account_id) order by p.group_id), '[]'::jsonb)\r\n  from public.card_statement_payments(target_user_id) p\r\n  join public.transactions t on t.telegram_user_id = target_user_id and t.transfer_group_id = p.group_id and t.amount_cents < 0\r\n  where p.account_id = target_account_id;\r\n$function$\n"
+    },
+    {
+      "proname": "card_statement_payments",
+      "args": "target_user_id bigint",
+      "prosecdef": false,
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "definition": "CREATE OR REPLACE FUNCTION public.card_statement_payments(target_user_id bigint)\n RETURNS TABLE(group_id uuid, account_id bigint, amount_cents bigint)\n LANGUAGE sql\n STABLE\n SET search_path TO ''\nAS $function$\r\n  select t.transfer_group_id, max(t.account_id) filter (where t.amount_cents > 0),\r\n    sum(t.amount_cents) filter (where t.amount_cents > 0)\r\n  from public.transactions t\r\n  left join public.accounts a on a.id = t.account_id and a.telegram_user_id = t.telegram_user_id\r\n  where t.telegram_user_id = target_user_id and t.transfer_group_id is not null\r\n  group by t.transfer_group_id\r\n  having count(*) = 2 and sum(t.amount_cents) = 0\r\n    and count(*) filter (where a.id is not null) = 2\r\n    and count(*) filter (where t.amount_cents < 0 and t.transfer_account_type = 'bank') = 1\r\n    and count(*) filter (where t.amount_cents > 0 and t.transfer_account_type = 'card' and a.account_type = 'card') = 1;\r\n$function$\n"
+    },
+    {
+      "proname": "consume_pending_transaction_capture",
+      "args": "p_telegram_user_id bigint, p_token text, p_account_id bigint, p_expected_category_id bigint, p_expected_subcategory_id bigint",
+      "prosecdef": false,
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "definition": "CREATE OR REPLACE FUNCTION public.consume_pending_transaction_capture(p_telegram_user_id bigint, p_token text, p_account_id bigint, p_expected_category_id bigint, p_expected_subcategory_id bigint)\n RETURNS bigint\n LANGUAGE plpgsql\n SET search_path TO 'public'\nAS $function$\r\ndeclare\r\n  capture public.pending_transaction_captures%rowtype;\r\n  category_source_name text;\r\n  account_name text;\r\n  transaction_id bigint;\r\nbegin\r\n  select * into capture\r\n    from public.pending_transaction_captures\r\n   where telegram_user_id = p_telegram_user_id\r\n     and token = p_token\r\n     and expires_at > now()\r\n   for update;\r\n  if not found then return null; end if;\r\n  if capture.category_id is distinct from p_expected_category_id\r\n     or capture.subcategory_id is distinct from p_expected_subcategory_id\r\n     or capture.account_id is distinct from p_account_id then\r\n    return null;\r\n  end if;\r\n\r\n  select c.source_name into category_source_name\r\n    from public.categories c\r\n   where c.id = capture.category_id\r\n     and c.telegram_user_id = p_telegram_user_id\r\n     and c.active\r\n     and (capture.subcategory_id is null or exists (\r\n       select 1 from public.subcategories s\r\n        where s.id = capture.subcategory_id\r\n          and s.category_id = c.id\r\n          and s.telegram_user_id = p_telegram_user_id\r\n     ));\r\n  select a.name into account_name\r\n    from public.accounts a\r\n   where a.id = p_account_id\r\n     and a.telegram_user_id = p_telegram_user_id\r\n     and a.active;\r\n  if category_source_name is null or account_name is null then\r\n    raise exception 'Pending transaction selection is not available';\r\n  end if;\r\n\r\n  delete from public.pending_transaction_captures\r\n   where telegram_user_id = p_telegram_user_id and token = p_token;\r\n  insert into public.transactions (\r\n    telegram_user_id, kind, category, category_id, subcategory_id, account_id,\r\n    description, amount_cents\r\n  ) values (\r\n    p_telegram_user_id, capture.kind, category_source_name, capture.category_id,\r\n    capture.subcategory_id, p_account_id, capture.description, capture.amount_cents\r\n  ) returning id into transaction_id;\r\n  return transaction_id;\r\nend;\r\n$function$\n"
+    },
+    {
+      "proname": "create_card_statement_snapshot",
+      "args": "target_user_id bigint, target_account_id bigint, target_closing_date date, target_due_date date, target_original_cents integer, target_remaining_cents integer",
+      "prosecdef": false,
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "definition": "CREATE OR REPLACE FUNCTION public.create_card_statement_snapshot(target_user_id bigint, target_account_id bigint, target_closing_date date, target_due_date date, target_original_cents integer, target_remaining_cents integer)\n RETURNS bigint\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\r\ndeclare result_id bigint;\r\nbegin\r\n  if current_setting('transaction_isolation') <> 'read committed' then\r\n    raise exception 'Card statement capture requires READ COMMITTED isolation';\r\n  end if;\r\n  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('card-statement:' || target_user_id::text || ':' || target_account_id::text, 0));\r\n  insert into public.card_statement_snapshots\r\n    (telegram_user_id, account_id, closing_date, due_date, original_amount_cents, remaining_amount_cents, payment_baseline)\r\n  select target_user_id, a.id, target_closing_date, target_due_date, target_original_cents, target_remaining_cents,\r\n    public.card_statement_payment_baseline(target_user_id, a.id)\r\n  from public.accounts a\r\n  where a.telegram_user_id = target_user_id and a.id = target_account_id and a.account_type = 'card'\r\n  returning id into result_id;\r\n  return result_id;\r\nend;\r\n$function$\n"
+    },
+    {
+      "proname": "delete_transfer_group",
+      "args": "target_user_id bigint, target_transfer_group_id uuid",
+      "prosecdef": false,
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "definition": "CREATE OR REPLACE FUNCTION public.delete_transfer_group(target_user_id bigint, target_transfer_group_id uuid)\n RETURNS void\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\nbegin\n  if (\n    select count(*) <> 2\n    from public.transactions\n    where telegram_user_id = target_user_id\n      and transfer_group_id = target_transfer_group_id\n  ) then\n    raise exception 'Transfer group is not available.';\n  end if;\n\n  delete from public.transactions\n  where telegram_user_id = target_user_id\n    and transfer_group_id = target_transfer_group_id;\nend;\n$function$\n"
+    },
+    {
+      "proname": "investment_contribution_totals",
+      "args": "target_user_id bigint, account_cutoffs jsonb",
+      "prosecdef": false,
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "definition": "CREATE OR REPLACE FUNCTION public.investment_contribution_totals(target_user_id bigint, account_cutoffs jsonb)\n RETURNS TABLE(account_id bigint, total_cents bigint, month_cents bigint)\n LANGUAGE sql\n STABLE\n SET search_path TO 'public'\nAS $function$\n  with cutoffs as (\n    select key::bigint as account_id, value::text as cutoff_month\n    from jsonb_each_text(account_cutoffs)\n    where key ~ '^[0-9]+$'\n      and value ~ '^\\d{4}-(0[1-9]|1[0-2])$'\n  )\n  select\n    t.account_id,\n    coalesce(sum(t.amount_cents), 0)::bigint as total_cents,\n    coalesce(sum(t.amount_cents) filter (\n      where t.occurred_on >= (c.cutoff_month || '-01')::date\n    ), 0)::bigint as month_cents\n  from cutoffs c\n  join public.transactions t\n    on t.account_id = c.account_id\n   and t.telegram_user_id = target_user_id\n   and t.kind in ('investment', 'transfer')\n   and t.amount_cents > 0\n   and t.occurred_on < ((c.cutoff_month || '-01')::date + interval '1 month')\n  group by t.account_id\n$function$\n"
+    },
+    {
+      "proname": "materialize_recurring_transactions",
+      "args": "target_month text, batch_size integer",
+      "prosecdef": false,
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "definition": "CREATE OR REPLACE FUNCTION public.materialize_recurring_transactions(target_month text, batch_size integer DEFAULT 100)\n RETURNS TABLE(users_processed bigint, rules_materialized bigint)\n LANGUAGE sql\n SET search_path TO 'public'\nAS $function$\r\nwith candidates as (\r\n  select r.*, (substr(md5(r.telegram_user_id::text || ':' || r.id::text || ':' || target_month), 1, 8) || '-' || substr(md5(r.telegram_user_id::text || ':' || r.id::text || ':' || target_month), 9, 4) || '-' || substr(md5(r.telegram_user_id::text || ':' || r.id::text || ':' || target_month), 13, 4) || '-' || substr(md5(r.telegram_user_id::text || ':' || r.id::text || ':' || target_month), 17, 4) || '-' || substr(md5(r.telegram_user_id::text || ':' || r.id::text || ':' || target_month), 21, 12))::uuid as run_group_id\r\n  from public.recurring_rules r\r\n   where r.active and target_month ~ '^\\d{4}-(0[1-9]|1[0-2])$' and batch_size between 1 and 500\r\n     and (target_month || '-' || lpad(least(r.day_of_month, extract(day from ((target_month || '-01')::date + interval '1 month - 1 day')))::integer::text, 2, '0'))::date <= current_date\r\n     and (r.rule_type = 'subscription' or r.to_account_id is not null)\r\n     and (r.rule_type = 'account_transfer' or exists (\r\n       select 1\r\n       from public.categories c\r\n       left join public.subcategories s on s.id = r.subcategory_id\r\n         and s.telegram_user_id = r.telegram_user_id\r\n         and s.category_id = c.id\r\n       where c.id = r.category_id\r\n         and c.telegram_user_id = r.telegram_user_id\r\n         and (r.subcategory_id is null or s.id is not null)\r\n     ))\r\n    and not exists (select 1 from public.recurring_rule_runs x where x.telegram_user_id = r.telegram_user_id and x.recurring_rule_id = r.id and x.month = target_month)\r\n  order by r.telegram_user_id, r.id limit batch_size\r\n), claimed as (\r\n  insert into public.recurring_rule_runs (telegram_user_id, recurring_rule_id, month, transfer_group_id)\r\n  select telegram_user_id, id, target_month, case when rule_type = 'subscription' then null else run_group_id end from candidates\r\n  on conflict (telegram_user_id, recurring_rule_id, month) do nothing\r\n  returning telegram_user_id, recurring_rule_id, transfer_group_id\r\n), claimed_rules as (\r\n   select r.*, c.transfer_group_id, category.source_name as resolved_category,\r\n     case when r.subcategory_id is null then null else subcategory.id end as resolved_subcategory_id\r\n   from claimed c\r\n   join public.recurring_rules r on r.telegram_user_id = c.telegram_user_id and r.id = c.recurring_rule_id\r\n   left join public.categories category on category.id = r.category_id and category.telegram_user_id = r.telegram_user_id\r\n   left join public.subcategories subcategory on subcategory.id = r.subcategory_id\r\n     and subcategory.telegram_user_id = r.telegram_user_id\r\n     and subcategory.category_id = r.category_id\r\n), inserted_transactions as (\r\n  insert into public.transactions (telegram_user_id, kind, category, category_id, subcategory_id, account_id, transfer_group_id, recurring_rule_id, description, amount_cents, occurred_on)\r\n  select r.telegram_user_id,\r\n    case when leg.destination and r.rule_type = 'investment_transfer' then 'investment' when leg.destination then 'transfer' when r.rule_type in ('subscription', 'loan_payment') then 'expense' else 'transfer' end,\r\n     case when r.rule_type = 'account_transfer' then null else r.resolved_category end,\r\n     case when r.rule_type = 'account_transfer' then null else r.category_id end,\r\n     case when r.rule_type = 'account_transfer' then null else r.resolved_subcategory_id end,\r\n    case when leg.destination then r.to_account_id else r.from_account_id end,\r\n    case when r.rule_type = 'subscription' then null else r.transfer_group_id end, r.id, r.name,\r\n    case when leg.destination then abs(r.amount_cents) else -abs(r.amount_cents) end,\r\n    (target_month || '-' || lpad(least(r.day_of_month, extract(day from ((target_month || '-01')::date + interval '1 month - 1 day')))::integer::text, 2, '0'))::date\r\n  from claimed_rules r cross join lateral (values (false), (true)) as leg(destination)\r\n  where not leg.destination or (r.rule_type <> 'subscription' and r.to_account_id is not null)\r\n  returning recurring_rule_id\r\n)\r\nselect count(distinct telegram_user_id)::bigint, count(*)::bigint from claimed;\r\n$function$\n"
+    },
+    {
+      "proname": "materialize_recurring_transactions_for_user",
+      "args": "target_telegram_user_id bigint, target_month text, batch_size integer",
+      "prosecdef": false,
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "definition": "CREATE OR REPLACE FUNCTION public.materialize_recurring_transactions_for_user(target_telegram_user_id bigint, target_month text, batch_size integer DEFAULT 100)\n RETURNS TABLE(users_processed bigint, rules_materialized bigint)\n LANGUAGE sql\n SET search_path TO 'public'\nAS $function$\r\nwith candidates as (\r\n  select r.*, (substr(md5(r.telegram_user_id::text || ':' || r.id::text || ':' || target_month), 1, 8) || '-' || substr(md5(r.telegram_user_id::text || ':' || r.id::text || ':' || target_month), 9, 4) || '-' || substr(md5(r.telegram_user_id::text || ':' || r.id::text || ':' || target_month), 13, 4) || '-' || substr(md5(r.telegram_user_id::text || ':' || r.id::text || ':' || target_month), 17, 4) || '-' || substr(md5(r.telegram_user_id::text || ':' || r.id::text || ':' || target_month), 21, 12))::uuid as run_group_id\r\n  from public.recurring_rules r\r\n  where r.telegram_user_id = target_telegram_user_id\r\n    and r.active and target_month ~ '^\\d{4}-(0[1-9]|1[0-2])$' and batch_size between 1 and 500\r\n    and (target_month || '-' || lpad(least(r.day_of_month, extract(day from ((target_month || '-01')::date + interval '1 month - 1 day')))::integer::text, 2, '0'))::date <= current_date\r\n    and (r.rule_type = 'subscription' or r.to_account_id is not null)\r\n    and (r.rule_type = 'account_transfer' or exists (\r\n      select 1 from public.categories c\r\n      left join public.subcategories s on s.id = r.subcategory_id and s.telegram_user_id = r.telegram_user_id and s.category_id = c.id\r\n      where c.id = r.category_id and c.telegram_user_id = r.telegram_user_id and (r.subcategory_id is null or s.id is not null)\r\n    ))\r\n    and not exists (select 1 from public.recurring_rule_runs x where x.telegram_user_id = r.telegram_user_id and x.recurring_rule_id = r.id and x.month = target_month)\r\n  order by r.id limit batch_size\r\n), claimed as (\r\n  insert into public.recurring_rule_runs (telegram_user_id, recurring_rule_id, month, transfer_group_id)\r\n  select telegram_user_id, id, target_month, case when rule_type = 'subscription' then null else run_group_id end from candidates\r\n  on conflict (telegram_user_id, recurring_rule_id, month) do nothing\r\n  returning telegram_user_id, recurring_rule_id, transfer_group_id\r\n), claimed_rules as (\r\n  select r.*, c.transfer_group_id, category.source_name as resolved_category,\r\n    case when r.subcategory_id is null then null else subcategory.id end as resolved_subcategory_id\r\n  from claimed c\r\n  join public.recurring_rules r on r.telegram_user_id = c.telegram_user_id and r.id = c.recurring_rule_id\r\n  left join public.categories category on category.id = r.category_id and category.telegram_user_id = r.telegram_user_id\r\n  left join public.subcategories subcategory on subcategory.id = r.subcategory_id and subcategory.telegram_user_id = r.telegram_user_id and subcategory.category_id = r.category_id\r\n), inserted_transactions as (\r\n  insert into public.transactions (telegram_user_id, kind, category, category_id, subcategory_id, account_id, transfer_group_id, recurring_rule_id, description, amount_cents, occurred_on)\r\n  select r.telegram_user_id,\r\n    case when leg.destination and r.rule_type = 'investment_transfer' then 'investment' when leg.destination then 'transfer' when r.rule_type in ('subscription', 'loan_payment') then 'expense' else 'transfer' end,\r\n    case when r.rule_type = 'account_transfer' then null else r.resolved_category end,\r\n    case when r.rule_type = 'account_transfer' then null else r.category_id end,\r\n    case when r.rule_type = 'account_transfer' then null else r.resolved_subcategory_id end,\r\n    case when leg.destination then r.to_account_id else r.from_account_id end,\r\n    case when r.rule_type = 'subscription' then null else r.transfer_group_id end, r.id, r.name,\r\n    case when leg.destination then abs(r.amount_cents) else -abs(r.amount_cents) end,\r\n    (target_month || '-' || lpad(least(r.day_of_month, extract(day from ((target_month || '-01')::date + interval '1 month - 1 day')))::integer::text, 2, '0'))::date\r\n  from claimed_rules r cross join lateral (values (false), (true)) as leg(destination)\r\n  where not leg.destination or (r.rule_type <> 'subscription' and r.to_account_id is not null)\r\n  returning recurring_rule_id\r\n)\r\nselect count(distinct telegram_user_id)::bigint, count(*)::bigint from claimed;\r\n$function$\n"
+    },
+    {
+      "proname": "normalize_identity",
+      "args": "value text",
+      "prosecdef": false,
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "definition": "CREATE OR REPLACE FUNCTION public.normalize_identity(value text)\n RETURNS text\n LANGUAGE sql\n IMMUTABLE PARALLEL SAFE STRICT\n SET search_path TO 'public'\nAS $function$ select lower(regexp_replace(btrim(value), '\\s+', ' ', 'g')) $function$\n"
+    },
+    {
+      "proname": "read_card_statement_inputs",
+      "args": "target_user_id bigint",
+      "prosecdef": false,
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "definition": "CREATE OR REPLACE FUNCTION public.read_card_statement_inputs(target_user_id bigint)\n RETURNS jsonb\n LANGUAGE sql\n STABLE\n SET search_path TO ''\nAS $function$\r\n  select jsonb_build_object(\r\n    'statements', coalesce((select jsonb_agg(to_jsonb(s) order by s.closing_date, s.id)\r\n      from public.card_statement_snapshots s\r\n      join public.accounts a on a.id = s.account_id and a.telegram_user_id = s.telegram_user_id\r\n      where s.telegram_user_id = target_user_id and a.account_type = 'card'), '[]'::jsonb),\r\n    'payments', coalesce((select jsonb_agg(jsonb_build_object('groupId', p.group_id, 'accountId', p.account_id, 'amountCents', p.amount_cents))\r\n      from public.card_statement_payments(target_user_id) p), '[]'::jsonb)\r\n  );\r\n$function$\n"
+    },
+    {
+      "proname": "rebaseline_legacy_card_statement",
+      "args": "target_user_id bigint, target_account_id bigint, target_closing_date date, target_due_date date, target_original_cents integer, target_remaining_cents integer",
+      "prosecdef": false,
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "definition": "CREATE OR REPLACE FUNCTION public.rebaseline_legacy_card_statement(target_user_id bigint, target_account_id bigint, target_closing_date date, target_due_date date, target_original_cents integer, target_remaining_cents integer)\n RETURNS bigint\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\r\ndeclare result_id bigint;\r\nbegin\r\n  if current_setting('transaction_isolation') <> 'read committed' then\r\n    raise exception 'Card statement capture requires READ COMMITTED isolation';\r\n  end if;\r\n  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('card-statement:' || target_user_id::text || ':' || target_account_id::text, 0));\r\n  update public.card_statement_snapshots s\r\n  set due_date = target_due_date, original_amount_cents = target_original_cents,\r\n      remaining_amount_cents = target_remaining_cents,\r\n      payment_baseline = public.card_statement_payment_baseline(target_user_id, s.account_id),\r\n      capture_order = nextval('public.card_statement_capture_order_seq')\r\n  where s.telegram_user_id = target_user_id and s.account_id = target_account_id\r\n    and s.closing_date = target_closing_date and s.payment_baseline is null\r\n    and exists (select 1 from public.accounts a where a.id = s.account_id\r\n      and a.telegram_user_id = target_user_id and a.account_type = 'card')\r\n  returning s.id into result_id;\r\n  return result_id;\r\nend;\r\n$function$\n"
+    },
+    {
+      "proname": "seed_user_transaction_identities",
+      "args": "",
+      "prosecdef": false,
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "definition": "CREATE OR REPLACE FUNCTION public.seed_user_transaction_identities()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO 'public'\nAS $function$\nbegin\n  insert into public.categories (\n    telegram_user_id, source_key, source_name, name, budget_group, color, icon\n  ) values\n    (new.telegram_user_id, 'food', 'food', 'Food', 'Needs', '#fb923c', 'ShoppingCart'),\n    (new.telegram_user_id, 'transport', 'transport', 'Transport', 'Needs', '#a78bfa', 'Car'),\n    (new.telegram_user_id, 'salary', 'salary', 'Salary', 'Savings', '#4ade80', 'Briefcase')\n  on conflict do nothing;\n\n  insert into public.accounts (\n    telegram_user_id, account_key, name, account_type, currency, color, icon\n  ) values (\n    new.telegram_user_id, 'debit card', 'Debit Card', 'bank', 'SGD', '#60a5fa', 'Wallet'\n  )\n  on conflict do nothing;\n  return new;\nend\n$function$\n"
+    },
+    {
+      "proname": "set_budget",
+      "args": "p_telegram_user_id bigint, p_category text, p_month text, p_amount_cents integer, p_subcategory_id bigint",
+      "prosecdef": false,
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "definition": "CREATE OR REPLACE FUNCTION public.set_budget(p_telegram_user_id bigint, p_category text, p_month text, p_amount_cents integer, p_subcategory_id bigint DEFAULT NULL::bigint)\n RETURNS void\n LANGUAGE plpgsql\n SET search_path TO 'public'\nAS $function$\r\nbegin\r\n  if p_subcategory_id is null then\r\n    insert into public.budgets (\r\n      telegram_user_id, category, month, amount_cents, subcategory_id\r\n    )\r\n    values (\r\n      p_telegram_user_id, p_category, p_month, p_amount_cents, null\r\n    )\r\n    on conflict (telegram_user_id, category, month) where subcategory_id is null\r\n    do update set amount_cents = excluded.amount_cents;\r\n  else\r\n    insert into public.budgets (\r\n      telegram_user_id, category, month, amount_cents, subcategory_id\r\n    )\r\n    values (\r\n      p_telegram_user_id, p_category, p_month, p_amount_cents, p_subcategory_id\r\n    )\r\n    on conflict (telegram_user_id, subcategory_id, month) where subcategory_id is not null\r\n    do update set amount_cents = excluded.amount_cents;\r\n  end if;\r\nend;\r\n$function$\n"
+    },
+    {
+      "proname": "update_transfer_group",
+      "args": "target_user_id bigint, target_transfer_group_id uuid, from_account_id bigint, to_account_id bigint, transfer_description text, transfer_amount_cents integer, transfer_occurred_on date, transfer_savings_allocation boolean",
+      "prosecdef": false,
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "definition": "CREATE OR REPLACE FUNCTION public.update_transfer_group(target_user_id bigint, target_transfer_group_id uuid, from_account_id bigint, to_account_id bigint, transfer_description text, transfer_amount_cents integer, transfer_occurred_on date, transfer_savings_allocation boolean)\n RETURNS void\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\r\ndeclare\r\n  destination_kind text;\r\n  source_type text;\r\n  destination_type text;\r\n  old_source bigint;\r\n  old_destination bigint;\r\nbegin\r\n  perform 1 from public.transactions where telegram_user_id = target_user_id\r\n    and transfer_group_id = target_transfer_group_id order by id for update;\r\n  if (select count(*) <> 2 from public.transactions where telegram_user_id = target_user_id and transfer_group_id = target_transfer_group_id) then\r\n    raise exception 'Transfer group is not available.';\r\n  end if;\r\n  select max(account_id) filter (where amount_cents < 0), max(account_id) filter (where amount_cents > 0)\r\n    into old_source, old_destination from public.transactions\r\n    where telegram_user_id = target_user_id and transfer_group_id = target_transfer_group_id;\r\n  select account_type into source_type from public.accounts where telegram_user_id = target_user_id and id = from_account_id;\r\n  select account_type into destination_type from public.accounts where telegram_user_id = target_user_id and id = to_account_id;\r\n  if source_type is null then raise exception 'Source account is not available.'; end if;\r\n  if destination_type is null then raise exception 'Destination account is not available.'; end if;\r\n  destination_kind := case when destination_type = 'investment' then 'investment' else 'transfer' end;\r\n  update public.transactions\r\n  set kind = 'expense', category = null, category_id = null, subcategory_id = null,\r\n      account_id = from_account_id, description = transfer_description, amount_cents = -transfer_amount_cents,\r\n      occurred_on = transfer_occurred_on, savings_allocation = transfer_savings_allocation\r\n  where telegram_user_id = target_user_id and transfer_group_id = target_transfer_group_id and amount_cents < 0;\r\n  if not found then raise exception 'Transfer source leg is not available.'; end if;\r\n  update public.transactions\r\n  set kind = destination_kind, category = null, category_id = null, subcategory_id = null,\r\n      account_id = to_account_id, description = transfer_description, amount_cents = transfer_amount_cents,\r\n      occurred_on = transfer_occurred_on, savings_allocation = transfer_savings_allocation\r\n  where telegram_user_id = target_user_id and transfer_group_id = target_transfer_group_id and amount_cents > 0;\r\n  if not found then raise exception 'Transfer destination leg is not available.'; end if;\r\n  if old_source is distinct from from_account_id or old_destination is distinct from to_account_id then\r\n    update public.transactions set transfer_account_type = case when amount_cents < 0 then source_type else destination_type end\r\n    where telegram_user_id = target_user_id and transfer_group_id = target_transfer_group_id;\r\n  end if;\r\nend;\r\n$function$\n"
+    }
+  ],
+  "security": [
+    {
+      "relname": "accounts",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "policies": []
+    },
+    {
+      "relname": "budgets",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "policies": []
+    },
+    {
+      "relname": "card_statement_snapshots",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "policies": []
+    },
+    {
+      "relname": "categories",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "policies": []
+    },
+    {
+      "relname": "pending_transaction_captures",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "policies": []
+    },
+    {
+      "relname": "portfolio_snapshots",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "policies": []
+    },
+    {
+      "relname": "recurring_rule_runs",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "policies": []
+    },
+    {
+      "relname": "recurring_rules",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "policies": []
+    },
+    {
+      "relname": "subcategories",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "policies": []
+    },
+    {
+      "relname": "transactions",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "policies": []
+    },
+    {
+      "relname": "users",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "policies": []
+    }
+  ],
+  "triggers": [
+    {
+      "table_name": "transactions",
+      "tgname": "capture_transfer_account_type",
+      "definition": "CREATE TRIGGER capture_transfer_account_type BEFORE INSERT OR UPDATE ON public.transactions FOR EACH ROW EXECUTE FUNCTION capture_transfer_account_type()"
+    },
+    {
+      "table_name": "users",
+      "tgname": "seed_user_transaction_identities",
+      "definition": "CREATE TRIGGER seed_user_transaction_identities AFTER INSERT ON public.users FOR EACH ROW EXECUTE FUNCTION seed_user_transaction_identities()"
+    }
+  ],
+  "sequences": [
+    {
+      "sequencename": "accounts_id_seq",
+      "data_type": "bigint",
+      "start_value": 1,
+      "min_value": 1,
+      "max_value": "9223372036854775807",
+      "increment_by": 1,
+      "cycle": false
+    },
+    {
+      "sequencename": "budgets_id_seq",
+      "data_type": "bigint",
+      "start_value": 1,
+      "min_value": 1,
+      "max_value": "9223372036854775807",
+      "increment_by": 1,
+      "cycle": false
+    },
+    {
+      "sequencename": "card_statement_capture_order_seq",
+      "data_type": "bigint",
+      "start_value": 1,
+      "min_value": 1,
+      "max_value": "9223372036854775807",
+      "increment_by": 1,
+      "cycle": false
+    },
+    {
+      "sequencename": "card_statement_snapshots_id_seq",
+      "data_type": "bigint",
+      "start_value": 1,
+      "min_value": 1,
+      "max_value": "9223372036854775807",
+      "increment_by": 1,
+      "cycle": false
+    },
+    {
+      "sequencename": "categories_id_seq",
+      "data_type": "bigint",
+      "start_value": 1,
+      "min_value": 1,
+      "max_value": "9223372036854775807",
+      "increment_by": 1,
+      "cycle": false
+    },
+    {
+      "sequencename": "portfolio_snapshots_id_seq",
+      "data_type": "bigint",
+      "start_value": 1,
+      "min_value": 1,
+      "max_value": "9223372036854775807",
+      "increment_by": 1,
+      "cycle": false
+    },
+    {
+      "sequencename": "recurring_rule_runs_id_seq",
+      "data_type": "bigint",
+      "start_value": 1,
+      "min_value": 1,
+      "max_value": "9223372036854775807",
+      "increment_by": 1,
+      "cycle": false
+    },
+    {
+      "sequencename": "recurring_rules_id_seq",
+      "data_type": "bigint",
+      "start_value": 1,
+      "min_value": 1,
+      "max_value": "9223372036854775807",
+      "increment_by": 1,
+      "cycle": false
+    },
+    {
+      "sequencename": "subcategories_id_seq",
+      "data_type": "bigint",
+      "start_value": 1,
+      "min_value": 1,
+      "max_value": "9223372036854775807",
+      "increment_by": 1,
+      "cycle": false
+    },
+    {
+      "sequencename": "transactions_id_seq",
+      "data_type": "bigint",
+      "start_value": 1,
+      "min_value": 1,
+      "max_value": "9223372036854775807",
+      "increment_by": 1,
+      "cycle": false
+    }
+  ],
+  "grants": [
+    {
+      "table_name": "accounts",
+      "grantee": "anon",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "accounts",
+      "grantee": "anon",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "accounts",
+      "grantee": "anon",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "accounts",
+      "grantee": "anon",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "accounts",
+      "grantee": "anon",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "accounts",
+      "grantee": "anon",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "accounts",
+      "grantee": "anon",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "accounts",
+      "grantee": "anon",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "accounts",
+      "grantee": "authenticated",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "accounts",
+      "grantee": "authenticated",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "accounts",
+      "grantee": "authenticated",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "accounts",
+      "grantee": "authenticated",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "accounts",
+      "grantee": "authenticated",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "accounts",
+      "grantee": "authenticated",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "accounts",
+      "grantee": "authenticated",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "accounts",
+      "grantee": "authenticated",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "accounts",
+      "grantee": "postgres",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "accounts",
+      "grantee": "postgres",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "accounts",
+      "grantee": "postgres",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "accounts",
+      "grantee": "postgres",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "accounts",
+      "grantee": "postgres",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "accounts",
+      "grantee": "postgres",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "accounts",
+      "grantee": "postgres",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "accounts",
+      "grantee": "postgres",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "accounts",
+      "grantee": "service_role",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "accounts",
+      "grantee": "service_role",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "accounts",
+      "grantee": "service_role",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "accounts",
+      "grantee": "service_role",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "accounts",
+      "grantee": "service_role",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "accounts",
+      "grantee": "service_role",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "accounts",
+      "grantee": "service_role",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "accounts",
+      "grantee": "service_role",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "budgets",
+      "grantee": "anon",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "budgets",
+      "grantee": "anon",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "budgets",
+      "grantee": "anon",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "budgets",
+      "grantee": "anon",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "budgets",
+      "grantee": "anon",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "budgets",
+      "grantee": "anon",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "budgets",
+      "grantee": "anon",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "budgets",
+      "grantee": "anon",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "budgets",
+      "grantee": "authenticated",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "budgets",
+      "grantee": "authenticated",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "budgets",
+      "grantee": "authenticated",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "budgets",
+      "grantee": "authenticated",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "budgets",
+      "grantee": "authenticated",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "budgets",
+      "grantee": "authenticated",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "budgets",
+      "grantee": "authenticated",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "budgets",
+      "grantee": "authenticated",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "budgets",
+      "grantee": "postgres",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "budgets",
+      "grantee": "postgres",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "budgets",
+      "grantee": "postgres",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "budgets",
+      "grantee": "postgres",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "budgets",
+      "grantee": "postgres",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "budgets",
+      "grantee": "postgres",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "budgets",
+      "grantee": "postgres",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "budgets",
+      "grantee": "postgres",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "budgets",
+      "grantee": "service_role",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "budgets",
+      "grantee": "service_role",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "budgets",
+      "grantee": "service_role",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "budgets",
+      "grantee": "service_role",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "budgets",
+      "grantee": "service_role",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "budgets",
+      "grantee": "service_role",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "budgets",
+      "grantee": "service_role",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "budgets",
+      "grantee": "service_role",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "grantee": "anon",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "grantee": "anon",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "grantee": "anon",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "grantee": "anon",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "grantee": "anon",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "grantee": "anon",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "grantee": "anon",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "grantee": "anon",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "grantee": "authenticated",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "grantee": "authenticated",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "grantee": "authenticated",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "grantee": "authenticated",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "grantee": "authenticated",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "grantee": "authenticated",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "grantee": "authenticated",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "grantee": "authenticated",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "grantee": "postgres",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "grantee": "postgres",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "grantee": "postgres",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "grantee": "postgres",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "grantee": "postgres",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "grantee": "postgres",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "grantee": "postgres",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "grantee": "postgres",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "grantee": "service_role",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "grantee": "service_role",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "grantee": "service_role",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "grantee": "service_role",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "grantee": "service_role",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "grantee": "service_role",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "grantee": "service_role",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "card_statement_snapshots",
+      "grantee": "service_role",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "categories",
+      "grantee": "anon",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "categories",
+      "grantee": "anon",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "categories",
+      "grantee": "anon",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "categories",
+      "grantee": "anon",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "categories",
+      "grantee": "anon",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "categories",
+      "grantee": "anon",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "categories",
+      "grantee": "anon",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "categories",
+      "grantee": "anon",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "categories",
+      "grantee": "authenticated",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "categories",
+      "grantee": "authenticated",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "categories",
+      "grantee": "authenticated",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "categories",
+      "grantee": "authenticated",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "categories",
+      "grantee": "authenticated",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "categories",
+      "grantee": "authenticated",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "categories",
+      "grantee": "authenticated",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "categories",
+      "grantee": "authenticated",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "categories",
+      "grantee": "postgres",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "categories",
+      "grantee": "postgres",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "categories",
+      "grantee": "postgres",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "categories",
+      "grantee": "postgres",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "categories",
+      "grantee": "postgres",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "categories",
+      "grantee": "postgres",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "categories",
+      "grantee": "postgres",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "categories",
+      "grantee": "postgres",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "categories",
+      "grantee": "service_role",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "categories",
+      "grantee": "service_role",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "categories",
+      "grantee": "service_role",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "categories",
+      "grantee": "service_role",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "categories",
+      "grantee": "service_role",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "categories",
+      "grantee": "service_role",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "categories",
+      "grantee": "service_role",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "categories",
+      "grantee": "service_role",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "grantee": "anon",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "grantee": "anon",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "grantee": "anon",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "grantee": "anon",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "grantee": "anon",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "grantee": "anon",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "grantee": "anon",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "grantee": "anon",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "grantee": "authenticated",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "grantee": "authenticated",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "grantee": "authenticated",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "grantee": "authenticated",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "grantee": "authenticated",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "grantee": "authenticated",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "grantee": "authenticated",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "grantee": "authenticated",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "grantee": "postgres",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "grantee": "postgres",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "grantee": "postgres",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "grantee": "postgres",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "grantee": "postgres",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "grantee": "postgres",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "grantee": "postgres",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "grantee": "postgres",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "grantee": "service_role",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "grantee": "service_role",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "grantee": "service_role",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "grantee": "service_role",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "grantee": "service_role",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "grantee": "service_role",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "grantee": "service_role",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "pending_transaction_captures",
+      "grantee": "service_role",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "grantee": "anon",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "grantee": "anon",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "grantee": "anon",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "grantee": "anon",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "grantee": "anon",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "grantee": "anon",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "grantee": "anon",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "grantee": "anon",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "grantee": "authenticated",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "grantee": "authenticated",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "grantee": "authenticated",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "grantee": "authenticated",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "grantee": "authenticated",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "grantee": "authenticated",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "grantee": "authenticated",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "grantee": "authenticated",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "grantee": "postgres",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "grantee": "postgres",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "grantee": "postgres",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "grantee": "postgres",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "grantee": "postgres",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "grantee": "postgres",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "grantee": "postgres",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "grantee": "postgres",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "grantee": "service_role",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "grantee": "service_role",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "grantee": "service_role",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "grantee": "service_role",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "grantee": "service_role",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "grantee": "service_role",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "grantee": "service_role",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "portfolio_snapshots",
+      "grantee": "service_role",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "grantee": "anon",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "grantee": "anon",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "grantee": "anon",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "grantee": "anon",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "grantee": "anon",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "grantee": "anon",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "grantee": "anon",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "grantee": "anon",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "grantee": "authenticated",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "grantee": "authenticated",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "grantee": "authenticated",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "grantee": "authenticated",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "grantee": "authenticated",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "grantee": "authenticated",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "grantee": "authenticated",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "grantee": "authenticated",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "grantee": "postgres",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "grantee": "postgres",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "grantee": "postgres",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "grantee": "postgres",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "grantee": "postgres",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "grantee": "postgres",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "grantee": "postgres",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "grantee": "postgres",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "grantee": "service_role",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "grantee": "service_role",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "grantee": "service_role",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "grantee": "service_role",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "grantee": "service_role",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "grantee": "service_role",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "grantee": "service_role",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rule_runs",
+      "grantee": "service_role",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rules",
+      "grantee": "anon",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rules",
+      "grantee": "anon",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rules",
+      "grantee": "anon",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rules",
+      "grantee": "anon",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rules",
+      "grantee": "anon",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rules",
+      "grantee": "anon",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rules",
+      "grantee": "anon",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rules",
+      "grantee": "anon",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rules",
+      "grantee": "authenticated",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rules",
+      "grantee": "authenticated",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rules",
+      "grantee": "authenticated",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rules",
+      "grantee": "authenticated",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rules",
+      "grantee": "authenticated",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rules",
+      "grantee": "authenticated",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rules",
+      "grantee": "authenticated",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rules",
+      "grantee": "authenticated",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rules",
+      "grantee": "postgres",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rules",
+      "grantee": "postgres",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rules",
+      "grantee": "postgres",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rules",
+      "grantee": "postgres",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rules",
+      "grantee": "postgres",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rules",
+      "grantee": "postgres",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rules",
+      "grantee": "postgres",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rules",
+      "grantee": "postgres",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rules",
+      "grantee": "service_role",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rules",
+      "grantee": "service_role",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rules",
+      "grantee": "service_role",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rules",
+      "grantee": "service_role",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rules",
+      "grantee": "service_role",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rules",
+      "grantee": "service_role",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rules",
+      "grantee": "service_role",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "recurring_rules",
+      "grantee": "service_role",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "subcategories",
+      "grantee": "anon",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "subcategories",
+      "grantee": "anon",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "subcategories",
+      "grantee": "anon",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "subcategories",
+      "grantee": "anon",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "subcategories",
+      "grantee": "anon",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "subcategories",
+      "grantee": "anon",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "subcategories",
+      "grantee": "anon",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "subcategories",
+      "grantee": "anon",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "subcategories",
+      "grantee": "authenticated",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "subcategories",
+      "grantee": "authenticated",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "subcategories",
+      "grantee": "authenticated",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "subcategories",
+      "grantee": "authenticated",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "subcategories",
+      "grantee": "authenticated",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "subcategories",
+      "grantee": "authenticated",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "subcategories",
+      "grantee": "authenticated",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "subcategories",
+      "grantee": "authenticated",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "subcategories",
+      "grantee": "postgres",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "subcategories",
+      "grantee": "postgres",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "subcategories",
+      "grantee": "postgres",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "subcategories",
+      "grantee": "postgres",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "subcategories",
+      "grantee": "postgres",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "subcategories",
+      "grantee": "postgres",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "subcategories",
+      "grantee": "postgres",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "subcategories",
+      "grantee": "postgres",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "subcategories",
+      "grantee": "service_role",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "subcategories",
+      "grantee": "service_role",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "subcategories",
+      "grantee": "service_role",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "subcategories",
+      "grantee": "service_role",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "subcategories",
+      "grantee": "service_role",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "subcategories",
+      "grantee": "service_role",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "subcategories",
+      "grantee": "service_role",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "subcategories",
+      "grantee": "service_role",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "transactions",
+      "grantee": "anon",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "transactions",
+      "grantee": "anon",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "transactions",
+      "grantee": "anon",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "transactions",
+      "grantee": "anon",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "transactions",
+      "grantee": "anon",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "transactions",
+      "grantee": "anon",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "transactions",
+      "grantee": "anon",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "transactions",
+      "grantee": "anon",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "transactions",
+      "grantee": "authenticated",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "transactions",
+      "grantee": "authenticated",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "transactions",
+      "grantee": "authenticated",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "transactions",
+      "grantee": "authenticated",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "transactions",
+      "grantee": "authenticated",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "transactions",
+      "grantee": "authenticated",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "transactions",
+      "grantee": "authenticated",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "transactions",
+      "grantee": "authenticated",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "transactions",
+      "grantee": "postgres",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "transactions",
+      "grantee": "postgres",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "transactions",
+      "grantee": "postgres",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "transactions",
+      "grantee": "postgres",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "transactions",
+      "grantee": "postgres",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "transactions",
+      "grantee": "postgres",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "transactions",
+      "grantee": "postgres",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "transactions",
+      "grantee": "postgres",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "transactions",
+      "grantee": "service_role",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "transactions",
+      "grantee": "service_role",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "transactions",
+      "grantee": "service_role",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "transactions",
+      "grantee": "service_role",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "transactions",
+      "grantee": "service_role",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "transactions",
+      "grantee": "service_role",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "transactions",
+      "grantee": "service_role",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "transactions",
+      "grantee": "service_role",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "users",
+      "grantee": "anon",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "users",
+      "grantee": "anon",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "users",
+      "grantee": "anon",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "users",
+      "grantee": "anon",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "users",
+      "grantee": "anon",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "users",
+      "grantee": "anon",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "users",
+      "grantee": "anon",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "users",
+      "grantee": "anon",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "users",
+      "grantee": "authenticated",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "users",
+      "grantee": "authenticated",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "users",
+      "grantee": "authenticated",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "users",
+      "grantee": "authenticated",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "users",
+      "grantee": "authenticated",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "users",
+      "grantee": "authenticated",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "users",
+      "grantee": "authenticated",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "users",
+      "grantee": "authenticated",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "users",
+      "grantee": "postgres",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "users",
+      "grantee": "postgres",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "users",
+      "grantee": "postgres",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "users",
+      "grantee": "postgres",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "users",
+      "grantee": "postgres",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "users",
+      "grantee": "postgres",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "users",
+      "grantee": "postgres",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "users",
+      "grantee": "postgres",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "users",
+      "grantee": "service_role",
+      "privilege_type": "DELETE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "users",
+      "grantee": "service_role",
+      "privilege_type": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "users",
+      "grantee": "service_role",
+      "privilege_type": "MAINTAIN",
+      "is_grantable": false
+    },
+    {
+      "table_name": "users",
+      "grantee": "service_role",
+      "privilege_type": "REFERENCES",
+      "is_grantable": false
+    },
+    {
+      "table_name": "users",
+      "grantee": "service_role",
+      "privilege_type": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "table_name": "users",
+      "grantee": "service_role",
+      "privilege_type": "TRIGGER",
+      "is_grantable": false
+    },
+    {
+      "table_name": "users",
+      "grantee": "service_role",
+      "privilege_type": "TRUNCATE",
+      "is_grantable": false
+    },
+    {
+      "table_name": "users",
+      "grantee": "service_role",
+      "privilege_type": "UPDATE",
+      "is_grantable": false
+    }
+  ]
+}

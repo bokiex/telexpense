@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Graphs redesign preview · Telexpense</title>
+<!-- Standalone design prototype for the graphs now on the Budget tab. All amounts are fictional. -->
+<style>
+  :root {
+    --paper:#f6f5fa; --white:#fff; --ink:#211b34; --muted:#686278; --line:#e9e6f0; --iris:#6746cc;
+    --ease:cubic-bezier(.2,.75,.25,1); --radius:22px;
+    font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    color:var(--ink); background:var(--paper); font-synthesis:none;
+  }
+  *,*::before,*::after {box-sizing:border-box}
+  body {margin:0; min-width:0; font-size:14px; -webkit-tap-highlight-color:transparent}
+  h1,h2,p {margin:0}
+  button {font:inherit; color:inherit; cursor:pointer}
+  button:disabled {cursor:default}
+  button:focus-visible,a:focus-visible,[tabindex]:focus-visible {outline:3px solid #8b60e7; outline-offset:3px}
+  button {transition:background .18s var(--ease), color .18s var(--ease), transform .18s var(--ease)}
+  button:not(:disabled):active {transform:scale(.97)}
+  [hidden] {display:none!important}
+  .sr-only {position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0}
+  .defs {position:absolute; width:0; height:0; overflow:hidden}
+  .glyph {width:20px; height:20px; display:block; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+  .shell {min-height:100dvh; display:grid; grid-template-columns:224px minmax(0,1fr)}
+  .rail {position:sticky; top:0; align-self:start; height:100dvh; display:flex; flex-direction:column; padding:25px 16px 18px; background:#fbfafd; border-right:1px solid var(--line)}
+  .brand {display:flex; align-items:center; gap:10px; color:#231a37; font-size:20px; font-weight:780; letter-spacing:-.065em; white-space:nowrap}
+  .rail .brand {padding-left:7px}
+  .brand svg {width:37px;height:37px;flex:none; filter:drop-shadow(0 3px 5px #613cb52c)}
+  .brand small {display:block; font-size:10px; font-weight:600; letter-spacing:.03em; color:var(--muted); margin-top:1px}
+  .nav-label {padding:0 11px; margin:47px 0 11px; text-transform:uppercase; letter-spacing:.13em; font-size:10px; font-weight:780; color:var(--muted)}
+  .nav-items {list-style:none; margin:0; padding:0; display:grid; gap:4px}
+  .nav-items li {display:flex; align-items:center; gap:11px; min-height:44px; padding:0 11px; border-radius:11px; font-size:13px; font-weight:620; color:#615971}
+  .nav-items .art {width:25px; height:25px}
+  .nav-items [aria-current] {background:#ece5ff; color:#5c35b5; font-weight:760}
+  .nav-items [aria-current]::after {content:""; width:5px; height:5px; border-radius:50%; margin-left:auto; background:#8251dc}
+  .rail-foot {margin-top:auto; padding:12px 10px; border:1px solid var(--line); border-radius:13px; display:flex; gap:9px; align-items:center; background:white; font-size:12px; font-weight:720}
+  .rail-foot small {display:block; color:var(--muted); margin-top:2px; font-size:11px; font-weight:520}
+  .rail-foot .glyph {width:30px; height:30px; color:#7351c0; padding:6px; background:#f0eaff; border-radius:9px}
+  .workspace {min-width:0}
+  .topbar {min-height:66px; padding:0 38px; display:flex; align-items:center; justify-content:space-between; gap:12px; border-bottom:1px solid var(--line); background:#fbfafd}
+  .crumbs {display:flex; align-items:center; gap:9px; font-weight:650; font-size:12px; color:var(--muted)}
+  .crumbs .glyph {width:13px; height:13px; color:#9388a6}
+  .crumbs strong {color:var(--ink)}
+  .topbar .brand {display:none}
+  .badge {display:inline-flex; align-items:center; gap:6px; padding:6px 9px; border-radius:100px; background:#eee8fb; color:#604292; font-size:10px; font-weight:760; letter-spacing:.025em; white-space:nowrap}
+  .badge::before {content:""; width:6px; height:6px; border-radius:50%; background:#8c61da}
+  .content {max-width:1360px; margin:auto; padding:30px 38px 40px}
+  .intro {display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:24px}
+  .eyebrow {display:flex; align-items:center; gap:7px; color:#6844bc; font-size:10px; font-weight:810; letter-spacing:.14em; text-transform:uppercase}
+  .eyebrow::before {content:""; width:15px; height:2px; border-radius:3px; background:#966cec}
+  h1 {font-size:clamp(38px,4.1vw,58px); line-height:1.05; font-weight:780; letter-spacing:-.075em; margin:6px 0 7px}
+  .sub {font-size:14px; color:var(--muted); line-height:1.5}
+  .month {display:flex; align-items:center; gap:2px; flex:none; padding:3px; min-height:44px; border-radius:12px; background:white; border:1px solid var(--line); box-shadow:0 2px 4px #251a3a04; margin-bottom:2px}
+  .month button {display:grid; place-items:center; border:0; border-radius:8px; padding:0; width:36px; height:36px; background:transparent}
+  .month button:not(:disabled):hover {background:#eee7fa; color:#613aad}
+  .month button:disabled {color:#b3aabd}
+  .month .glyph {width:17px; height:17px}
+  .month output {display:flex; align-items:center; gap:7px; justify-content:center; font-size:12px; min-width:122px; font-weight:740; white-space:nowrap}
+  .month output .glyph {color:#7952cf}
+  .dashboard {display:grid; grid-template-columns:minmax(0,1.27fr) minmax(340px,1fr); grid-template-areas:"hero allocation" "budget budget" "trend trend"; gap:17px}
+  .panel {border:1px solid var(--line); border-radius:var(--radius); background:var(--white); box-shadow:0 4px 13px #20123806}
+  .art {width:40px; height:40px; display:block; flex:none}
+  .section-heading {display:flex; align-items:center; gap:9px; min-width:0}
+  .section-heading .art {width:34px; height:34px}
+  .hero {grid-area:hero; min-height:250px; padding:21px 23px; position:relative; overflow:hidden; isolation:isolate; border-color:#e2d8fa; background:linear-gradient(110deg,#fcfaff 3%,#f0e7fe 61%,#e3d2fc); display:flex; flex-direction:column}
+  .hero .panel-head {position:relative; z-index:1; align-items:center}
+  .hero .hero-label {color:#6548a6; font-weight:750; margin-top:0; font-size:11px}
+  .hero h2 {margin-top:3px}
+  .hero .hero-replay {display:flex; align-items:center; gap:6px; border:1px solid #dcccfa; border-radius:9px; min-height:34px; padding:5px 8px; font-size:11px; font-weight:730; color:#5a398f; background:#fbf8ff; white-space:nowrap}
+  .hero-replay:hover {background:#fff; color:#492987}
+  .hero-replay .glyph {width:14px; height:14px}
+  .hero-data {margin-top:auto; margin-bottom:16px; position:relative; width:max-content; max-width:100%}
+  .hero-total {display:block; font-size:clamp(34px,4.35vw,65px); font-weight:785; line-height:1.04; letter-spacing:-.075em; font-variant-numeric:tabular-nums; color:#271744; white-space:nowrap}
+  .comparison {margin-top:10px; display:inline-flex; gap:5px; align-items:center; background:#e1f7ea; color:#235d48; padding:5px 8px; border-radius:7px; font-size:11px; font-weight:730}
+  .comparison[data-tone="more"] {background:#fce6d9; color:#81402f}
+  .comparison .glyph {width:13px; height:13px}
+  .comparison[data-tone="less"] .glyph {transform:scaleY(-1)}
+  .hero-stage {position:absolute; z-index:-1; width:min(51%,285px); height:auto; right:8px; bottom:6px; overflow:visible; pointer-events:none}
+  .bill {opacity:0; transform-box:fill-box; transform-origin:center}
+  .wallet-art,.flight-spark,.hero-shadow {transform-box:fill-box; transform-origin:center}
+  .flight-spark {opacity:0}
+  .hero.reveal .bill {animation:cash-flight 1s var(--ease) var(--delay,0s) both}
+  .hero.reveal .wallet-art {animation:wallet-pop .83s var(--ease) both}
+  .hero.reveal .hero-shadow {animation:soft-shadow .83s var(--ease) both}
+  .hero.reveal .flight-spark {animation:spark .55s var(--ease) var(--delay,.36s) both}
+  .hero.reveal .hero-total {animation:spend-in .56s var(--ease) .64s both}
+  .hero.reveal .comparison {animation:spend-in .44s var(--ease) .79s both}
+  @keyframes cash-flight {
+    0%,10% {opacity:0;transform:translate(0,8px) scale(.65) rotate(-4deg)}
+    27% {opacity:1;transform:translate(calc(var(--dx) * .23),calc(var(--dy) * .42)) scale(1.04) rotate(calc(var(--turn) * .48))}
+    66% {opacity:1}
+    100% {opacity:0;transform:translate(var(--dx),var(--dy)) scale(.68) rotate(var(--turn))}
+  }
+  @keyframes wallet-pop {0%,100%{transform:none}20%{transform:translateY(4px) scale(1.04,.95) rotate(-5deg)}44%{transform:translateY(-7px) rotate(4deg)}67%{transform:translateY(1px) rotate(-1.5deg)}}
+  @keyframes soft-shadow {0%,100%{transform:none;opacity:.16}44%{transform:scale(.84);opacity:.09}}
+  @keyframes spark {0%,100%{opacity:0;transform:scale(.2)}39%{opacity:.96;transform:scale(1.22)}}
+  @keyframes spend-in {from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+  .trend {grid-area:trend; min-width:0; position:relative; isolation:isolate; overflow:hidden; border-color:#392b57; padding:20px 21px 16px; color:#f8f4ff; background:radial-gradient(ellipse at 91% 0%,#483268 0%,transparent 56%), linear-gradient(147deg,#271c41,#211831 76%); box-shadow:0 8px 19px #2b1c5223}
+  .orbits {position:absolute; z-index:-1; width:252px; height:190px; right:-42px; top:-40px; color:#c9a9ff; opacity:.15; pointer-events:none}
+  .panel-head {display:flex; align-items:flex-start; gap:10px; justify-content:space-between}
+  .panel h2 {font-size:19px; line-height:1.2; font-weight:745; letter-spacing:-.038em}
+  .panel-head p {margin-top:5px; color:var(--muted); font-size:12px; line-height:1.4}
+  .trend h2 {font-size:17px; letter-spacing:-.025em}
+  .trend-kicker .art {width:32px; height:32px}
+  .segment {position:relative; isolation:isolate; display:grid; grid-template-columns:repeat(3,1fr); padding:3px; border:1px solid #c9a9ff29; background:#150e24a1; border-radius:10px; flex:none}
+  .segment::before {content:""; position:absolute; z-index:-1; top:3px; bottom:3px; left:3px; width:calc((100% - 6px) / 3); border-radius:7px; background:#e5d5ff; box-shadow:0 1px 4px #110b20a3; transform:translateX(calc(var(--step,1) * 100%)); transition:transform .28s var(--ease)}
+  .segment button {border:0; background:transparent; border-radius:7px; padding:7px 10px; min-height:32px; color:#e0d2f2; font-size:11px; font-weight:720}
+  .segment button[aria-pressed="true"] {color:#322050}
+  .trend-stat {margin-top:12px}
+  .trend-stat strong {display:block; font-size:clamp(32px,3.1vw,44px); letter-spacing:-.065em; line-height:1.05; font-variant-numeric:tabular-nums}
+  .trend-stat span {display:block; color:#d4c4e7; font-size:11px; margin-top:6px}
+  .chart {display:grid; grid-template-columns:37px minmax(0,1fr); grid-template-rows:185px 22px; margin:15px 0 0}
+  .axis {position:relative; color:#d0c1e4; font-size:10px; font-weight:540; font-variant-numeric:tabular-nums; user-select:none}
+  .y-axis span {position:absolute; right:7px; translate:0 -50%; white-space:nowrap}
+  .x-axis {grid-column:2;}
+  .x-axis span {position:absolute; top:8px; translate:-50% 0; white-space:nowrap}
+  .x-axis span:first-child {translate:0 0}
+  .x-axis span:last-child {translate:-100% 0}
+  .plot {position:relative; touch-action:pan-y; outline-offset:2px; border-radius:4px; cursor:crosshair}
+  .plot > svg {width:100%; height:100%; overflow:visible; position:absolute; inset:0; display:block; pointer-events:none}
+  .grid-line {stroke:#c6abe22e; stroke-dasharray:3 5; vector-effect:non-scaling-stroke}
+  .curve {stroke:#c3a1ff; stroke-width:2.7; stroke-linecap:round; fill:none; vector-effect:non-scaling-stroke}
+  .chart-art.reveal,.budget-bar.reveal {animation:chart-in .76s var(--ease) both}
+  .selection.reveal {animation:spend-in .28s var(--ease) .48s both}
+  @keyframes chart-in {from{clip-path:inset(0 100% 0 0);opacity:.35}to{clip-path:inset(0);opacity:1}}
+  .selection {position:absolute; inset:0; pointer-events:none;}
+  .selection::before {content:""; position:absolute; left:var(--x); top:var(--y); bottom:3%; border-left:1px dashed #d9c4ff82}
+  .cursor {position:absolute; left:var(--x); top:var(--y); width:11px; height:11px; border:2px solid #e7d7ff; border-radius:50%; translate:-50% -50%; background:#9564ec; box-shadow:0 0 0 4px #b18cf447}
+  .tip {position:absolute; left:var(--tip-x); top:var(--y); translate:-50% var(--tip-shift,calc(-100% - 10px)); padding:7px 9px; border:1px solid #d5b8f75c; border-radius:9px; color:#fff; background:#34234f; box-shadow:0 5px 14px #160d2d4f; font-size:12px; line-height:1.2; white-space:nowrap}
+  .tip small {display:block; margin-bottom:3px; font-size:10px; font-weight:540; color:#e0d0fa}
+  .chart-note {margin-top:10px; padding-top:8px; border-top:1px solid #d0b2ed2a; color:#d4c4e7; font-size:11px}
+  .allocation {grid-area:allocation; min-width:0; padding:20px 19px 16px; display:flex; flex-direction:column}
+  .allocation-body {display:grid; grid-template-columns:minmax(112px,.91fr) minmax(0,1.09fr); align-items:center; gap:10px; margin:auto 0}
+  .donut {position:relative; width:174px; max-width:100%; aspect-ratio:1; margin:7px auto 0; display:grid; place-items:center}
+  .donut svg {display:block; width:100%; height:100%; position:absolute; inset:0; overflow:visible}
+  .donut circle {transition:opacity .2s var(--ease)}
+  .donut .arc {stroke-dasharray:var(--dash) 100}
+  .donut svg.reveal .arc {animation:arc-in .85s var(--ease) both}
+  @keyframes arc-in {from{stroke-dasharray:0 100}to{stroke-dasharray:var(--dash) 100}}
+  .donut-center.reveal {animation:spend-in .24s var(--ease) both}
+  .donut-center {position:relative; text-align:center; pointer-events:none}
+  .donut-center strong {display:block; font-size:19px; font-weight:780; line-height:1.1; letter-spacing:-.05em; font-variant-numeric:tabular-nums}
+  .donut-center span {display:block; color:var(--muted); font-size:10px; margin-top:4px; font-weight:580}
+  .legend {margin-top:2px; display:grid; gap:2px}
+  .legend button {border:0; background:transparent; min-height:35px; border-radius:9px; display:grid; grid-template-columns:9px minmax(0,1fr) auto; align-items:center; gap:8px; text-align:left; padding:6px 7px; white-space:nowrap; font-size:12px; width:100%}
+  .legend button:hover,.legend button[aria-pressed="true"] {background:#f2edf9}
+  .legend button:hover .swatch,.legend button[aria-pressed="true"] .swatch {transform:scale(1.25)}
+  .legend .swatch {width:8px; height:8px; display:inline-block; border-radius:50%; background:var(--mark); transition:transform .2s var(--ease)}
+  .legend strong {font-size:12px; font-variant-numeric:tabular-nums; letter-spacing:-.015em}
+  .budget {grid-area:budget; min-width:0; padding:18px 20px 16px}
+  .budget-total {display:flex; flex-direction:column; align-items:end; gap:2px; white-space:nowrap}
+  .budget-total strong {font-size:18px; letter-spacing:-.045em; font-variant-numeric:tabular-nums}
+  .budget-total span {font-size:11px; color:var(--muted)}
+  .budget-bar {display:flex; height:10px; gap:4px; width:100%; margin:14px 0 12px}
+  .budget-bar span {flex:var(--share) 0 0; min-width:0; background:var(--mark); border-radius:4px; transition:flex-grow .38s var(--ease)}
+  .budget-items {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px 17px}
+  .budget-item {display:flex; align-items:center; gap:8px; border-radius:10px; padding:6px 8px; background:#f8f7fb; min-width:0}
+  .budget-item .art {width:34px; height:34px}
+  .budget-item span {display:block; font-size:11px; font-weight:650; color:var(--muted)}
+  .budget-item strong {display:block; margin-top:2px; font-size:13px; font-variant-numeric:tabular-nums}
+  .budget-item small {margin-left:auto; font-size:11px; font-weight:750; white-space:nowrap; color:#5e5373}
+  .mobile-nav {display:none}
+  @media(max-width:1150px) {
+    .shell {grid-template-columns:184px minmax(0,1fr)}
+    .content,.topbar {padding-inline:23px}
+    .dashboard {gap:13px}
+    .hero {padding:18px}
+    .hero-stage {right:3px}
+    .donut-center strong {font-size:16px}
+  }
+  @media(max-width:990px) and (min-width:761px) {
+    .shell {grid-template-columns:68px minmax(0,1fr)}
+    .rail {padding:15px 9px}
+    .rail .brand {padding:0; justify-content:center}
+    .rail .brand span,.rail-foot,.nav-items [aria-current]::after,.nav-label {display:none}
+    .nav-items {margin-top:39px}
+    .nav-items li {justify-content:center; padding:0}
+    .nav-items li span {position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0)}
+    .dashboard {grid-template-columns:minmax(0,1fr); grid-template-areas:"hero" "allocation" "budget" "trend"}
+    .allocation-body {grid-template-columns:minmax(125px,.75fr) minmax(0,1.25fr)}
+    .chart {grid-template-rows:155px 22px}
+  }
+  @media(max-width:760px) {
+    :root {--radius:19px}
+    .shell {display:block}
+    .rail,.crumbs {display:none}
+    .topbar .brand {display:flex; font-size:17px; gap:7px}
+    .topbar .brand svg {width:29px; height:29px}
+    .topbar {min-height:54px; padding-inline:16px}
+    .content {max-width:580px; padding:21px 15px calc(73px + env(safe-area-inset-bottom))}
+    .intro {position:relative; align-items:flex-start; margin-bottom:15px; gap:11px; flex-wrap:wrap}
+    h1 {font-size:41px; margin-block:3px 4px}
+    .sub {font-size:12px}
+    .month {position:absolute; top:10px; right:0; min-height:42px; margin-bottom:0; border-radius:10px}
+    .month output {min-width:98px; font-size:11px}
+    .month button {height:34px; width:34px}
+    .dashboard {gap:12px; grid-template-columns:minmax(0,1fr); grid-template-areas:"hero" "allocation" "budget" "trend"}
+    .hero {min-height:182px; padding:14px}
+    .hero-data {margin-bottom:5px}
+    .hero-total {font-size:clamp(29px,9.4vw,48px)}
+    .hero-stage {width:min(47%,215px); bottom:3px; right:2px}
+    .comparison {font-size:10px; margin-top:8px}
+    .trend,.allocation,.budget {padding:14px}
+    .section-heading .art {width:29px;height:29px}
+    .panel h2 {font-size:18px}
+    .trend h2 {font-size:14px}
+    .trend .panel-head {align-items:center; gap:5px}
+    .trend-kicker {gap:5px}
+    .trend-kicker .art {width:24px; height:24px}
+    .trend-stat {margin-top:10px}
+    .trend-stat strong {font-size:35px}
+    .segment {grid-template-columns:repeat(3,minmax(47px,1fr))}
+    .segment button {padding:4px 5px; min-height:33px; font-size:10px}
+    .chart {grid-template-columns:33px minmax(0,1fr); grid-template-rows:150px 20px; margin-top:15px}
+    .axis {font-size:9px}
+    .chart-note {margin-top:6px; font-size:10px}
+    .allocation-body {grid-template-columns:minmax(100px,.84fr) minmax(0,1.16fr); gap:9px; margin:7px 0 0}
+    .donut {width:143px; margin:0 auto}
+    .donut-center strong {font-size:15px}
+    .donut-center span {font-size:9px}
+    .legend button {font-size:11px; min-height:43px; padding-inline:4px; gap:5px; white-space:normal}
+    .legend strong {font-size:11px; white-space:nowrap}
+    .budget-items {gap:5px}
+    .budget-item {position:relative; flex-wrap:wrap; padding:5px; gap:3px}
+    .budget-item .art {width:26px;height:26px}
+    .budget-item > div {width:100%}
+    .budget-item span,.budget-item small {font-size:10px}
+    .budget-item strong {font-size:11px}
+    .budget-item small {position:absolute; top:7px; right:5px}
+    .budget-total strong {font-size:15px}
+    .mobile-nav {display:block; position:fixed; bottom:0; left:0; right:0; z-index:6; background:#fbf9fff5; border-top:1px solid var(--line); padding:6px 7px calc(6px + env(safe-area-inset-bottom)); backdrop-filter:blur(15px)}
+    .mobile-nav .nav-items {display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:2px}
+    .mobile-nav li {flex-direction:column; justify-content:center; padding:3px; gap:4px; min-height:42px; font-size:9px; line-height:1.2}
+    .mobile-nav li .art {width:20px; height:20px}
+    .mobile-nav [aria-current]::after {display:none}
+  }
+  @media(max-width:380px) {
+    .trend-kicker .art {display:none}
+  }
+  @media(max-width:355px) {
+    .content {padding-inline:11px}
+    .month {position:static}
+    .trend {padding-inline:10px}
+    .legend button,.legend strong {font-size:10px}
+    .donut-center strong {font-size:13px}
+  }
+  @media(prefers-reduced-motion:reduce) {
+    *,*::before,*::after {animation:none!important; transition:none!important}
+    .hero .hero-replay {display:none}
+  }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
+  <defs>
+    <linearGradient id="brand" x2=".9" y2="1"><stop stop-color="#9565f0"/><stop offset="1" stop-color="#5836b5"/></linearGradient>
+    <linearGradient id="blue" x2="1" y2="1"><stop stop-color="#edeeff"/><stop offset="1" stop-color="#c9cbff"/></linearGradient>
+    <linearGradient id="lavender" x2="1" y2="1"><stop stop-color="#f3e9ff"/><stop offset="1" stop-color="#dfc6ff"/></linearGradient>
+    <linearGradient id="mint" x2="1" y2="1"><stop stop-color="#e5fbf1"/><stop offset="1" stop-color="#a9efd5"/></linearGradient>
+    <linearGradient id="peach" x2="1" y2="1"><stop stop-color="#fff0e7"/><stop offset="1" stop-color="#ffccbc"/></linearGradient>
+    <symbol id="art-brand" viewBox="0 0 48 48">
+      <rect x="1" y="1" width="46" height="46" rx="14" fill="url(#brand)"/><path d="M8 36V14a7 7 0 0 1 7-7h19" fill="none" stroke="#fff" opacity=".18" stroke-width="1.5"/>
+      <rect x="11" y="24" width="6" height="12" rx="2" fill="#fbad88"/><rect x="21" y="18" width="6" height="18" rx="2" fill="#e5caff"/><rect x="31" y="11" width="6" height="25" rx="2" fill="#adf3d1"/>
+    </symbol>
+    <symbol id="art-add" viewBox="0 0 56 56">
+      <rect x="1" y="1" width="54" height="54" rx="15" fill="url(#mint)"/><rect x="12" y="12" width="32" height="32" rx="9" fill="#37a888"/><path d="M20 28h16m-8-8v16" fill="none" stroke="#f0fff8" stroke-width="4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="art-history" viewBox="0 0 56 56">
+      <rect x="1" y="1" width="54" height="54" rx="15" fill="url(#peach)"/><rect x="14" y="10" width="28" height="36" rx="6" fill="#de836f"/><path d="M21 20h14m-14 8h14m-14 8h9" stroke="#fff4ef" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="art-wallet" viewBox="0 0 56 56">
+      <rect x="1" y="1" width="54" height="54" rx="15" fill="url(#blue)"/><path d="M13 21v-3a5 5 0 0 1 4-5l19-3a4 4 0 0 1 4 4v8Z" fill="#5a52b8"/><rect x="11" y="19" width="34" height="24" rx="7" fill="#8076ec"/><path d="M34 25h12v11H34a5.5 5.5 0 0 1 0-11Z" fill="#c9beff"/><circle cx="34.5" cy="30.5" r="1.8" fill="#5a52b8"/>
+    </symbol>
+    <symbol id="art-allocation" viewBox="0 0 56 56">
+      <rect x="1" y="1" width="54" height="54" rx="15" fill="url(#mint)"/><path d="M26 12a16 16 0 0 0 0 32V12Z" fill="#2eaa88"/><path d="M30 12v14h14a16 16 0 0 0-14-14Z" fill="#6861cb"/><path d="M30 30v14a16 16 0 0 0 14-14Z" fill="#eba477"/>
+    </symbol>
+    <symbol id="art-budget" viewBox="0 0 56 56">
+      <rect x="1" y="1" width="54" height="54" rx="15" fill="url(#blue)"/><rect x="10" y="17" width="36" height="9" rx="4.5" fill="#a9a0f4"/><rect x="10" y="17" width="20" height="9" rx="4.5" fill="#6454ce"/><rect x="10" y="31" width="36" height="9" rx="4.5" fill="#a9a0f4"/><rect x="10" y="31" width="26" height="9" rx="4.5" fill="#6454ce"/>
+    </symbol>
+    <symbol id="art-trend" viewBox="0 0 56 56">
+      <rect x="1" y="1" width="54" height="54" rx="15" fill="url(#lavender)"/><rect x="12" y="28" width="8" height="15" rx="3" fill="#b189ec"/><rect x="24" y="21" width="8" height="22" rx="3" fill="#9469df"/><rect x="36" y="12" width="8" height="31" rx="3" fill="#6946bc"/>
+    </symbol>
+    <symbol id="cash-note" viewBox="0 0 58 32">
+      <rect x="1" y="1" width="56" height="30" rx="6" fill="var(--cash-ink)"/>
+      <rect x="1" y="1" width="56" height="27" rx="6" fill="var(--cash)"/>
+      <rect x="5" y="5" width="48" height="19" rx="4" fill="none" stroke="var(--cash-ink)" stroke-width="1.3" opacity=".62"/>
+      <circle cx="29" cy="14.5" r="6.2" fill="var(--cash-ink)"/><path d="M29 10v9m2.2-7h-3a1.2 1.2 0 1 0 0 2.5h1.6a1.2 1.2 0 1 1 0 2.5h-3" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="art-needs" viewBox="0 0 56 56">
+      <rect x="1" y="1" width="54" height="54" rx="15" fill="url(#blue)"/><path d="M14 25v15a3 3 0 0 0 3 3h22a3 3 0 0 0 3-3V25L28 14Z" fill="#8886f3"/><path d="m10 27 18-15 18 15" stroke="#5147b7" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M24 43V33h8v10" fill="#5147b7"/><rect x="33" y="27" width="5" height="5" rx="1" fill="#fff"/>
+    </symbol>
+    <symbol id="art-wants" viewBox="0 0 56 56">
+      <rect x="1" y="1" width="54" height="54" rx="15" fill="url(#peach)"/><path d="M22 23v-5a6 6 0 1 1 12 0v5" fill="none" stroke="#a34f64" stroke-width="2.6"/><path d="M16 21h24l3 19a3 3 0 0 1-3 3H16a3 3 0 0 1-3-3Z" fill="#ee8bab"/><path d="M28 37c-10-6-4-11 0-7 4-4 10 1 0 7Z" fill="#fff1f0"/>
+    </symbol>
+    <symbol id="art-goal" viewBox="0 0 56 56">
+      <rect x="1" y="1" width="54" height="54" rx="15" fill="url(#mint)"/><path d="M28 33v-9" stroke="#207f63" stroke-width="2.8" stroke-linecap="round"/><path d="M28 25c-9 0-12-5-12-11 8 0 12 4 12 11Z" fill="#45bb94"/><path d="M28 25c0-8 4-12 13-13-1 9-5 13-13 13Z" fill="#268d73"/><path d="M18 33h20l-3 10H21Z" fill="#eb9c68"/><path d="M17 33h22" stroke="#ae6750" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+    <symbol id="i-replay" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 6m-2-6V5m0 6h6"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4m-8 8h2m4 0h2"/></symbol>
+    <symbol id="i-sgd" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v12m3-9H11a1.5 1.5 0 0 0 0 3h2a1.5 1.5 0 0 1 0 3H9"/></symbol>
+    <symbol id="i-trend" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 7-9m-5 0h5v5"/></symbol>
+</svg>
+<div class="shell">
+  <aside class="rail" aria-label="App sections in this preview">
+    <div class="brand"><svg aria-hidden="true"><use href="#art-brand"/></svg><span>telexpense<small>Personal finance</small></span></div>
+    <p class="nav-label">Workspace</p><ul class="nav-items" data-nav></ul>
+    <div class="rail-foot"><svg class="glyph" aria-hidden="true"><use href="#i-sgd"/></svg><div>Singapore dollar<small>Display currency · SGD</small></div></div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar">
+      <div class="crumbs">Workspace <svg class="glyph" aria-hidden="true"><use href="#i-arrow-right"/></svg><strong>Graphs</strong></div>
+      <div class="brand"><svg aria-hidden="true"><use href="#art-brand"/></svg><span>telexpense</span></div>
+      <span class="badge" title="Design preview. The figures do not come from your Telexpense account.">Sample data</span>
+    </header>
+    <main class="content">
+      <div class="intro">
+        <div><p class="eyebrow">Money overview</p><h1>Graphs</h1><p class="sub">See what you spent, saved and set aside.</p></div>
+        <div class="month" role="group" aria-label="Choose a sample month">
+          <button type="button" id="prev-month" aria-label="Previous month"><svg class="glyph" aria-hidden="true"><use href="#i-arrow-left"/></svg></button>
+          <output id="month-label"><svg class="glyph" aria-hidden="true"><use href="#i-cal"/></svg><span>June 2026</span></output>
+          <button type="button" id="next-month" aria-label="Next month"><svg class="glyph" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+        </div>
+      </div>
+      <div class="dashboard">
+        <section class="panel hero" id="spending-hero" aria-labelledby="spending-title">
+          <div class="panel-head">
+            <div><p class="hero-label">Ordinary spending</p><h2 id="spending-title">Spent this month</h2></div>
+            <button class="hero-replay" id="replay" type="button" aria-label="Replay spending animation"><svg class="glyph" aria-hidden="true"><use href="#i-replay"/></svg>Replay</button>
+          </div>
+          <div class="hero-data" aria-live="polite">
+            <strong class="hero-total" id="spent"></strong>
+            <p class="comparison" id="comparison"><svg class="glyph" aria-hidden="true"><use href="#i-trend"/></svg><span></span></p>
+          </div>
+          <svg class="hero-stage" viewBox="0 0 260 216" aria-hidden="true">
+            <circle cx="149" cy="116" r="81" fill="#f8f1ff" opacity=".77"/>
+            <circle cx="149" cy="116" r="98" fill="none" stroke="#c5a8ef" stroke-dasharray="3 6" opacity=".65"/>
+            <circle cx="149" cy="116" r="68" fill="none" stroke="#dbc7f6"/>
+            <path d="M63 77v14m-7-7h14M223 125v18m-9-9h18" stroke="#ab84dc" stroke-width="2.3" stroke-linecap="round"/>
+            <circle cx="210" cy="63" r="4" fill="#b695e5"/><circle cx="68" cy="164" r="4" fill="#b695e5"/>
+            <ellipse class="hero-shadow" cx="148" cy="177" rx="65" ry="10" fill="#5a35a8" opacity=".16"/>
+            <g class="wallet-art">
+              <path d="M94 120v-10a10 10 0 0 1 8-10l68-13a10 10 0 0 1 12 10v28Z" fill="#5b40a7"/>
+              <path d="m114 109 53-11a6 6 0 0 1 7 5l4 15-61 10Z" fill="#81dbbc"/>
+              <path d="M91 117a13 13 0 0 1 13-13h78a13 13 0 0 1 13 13v46a13 13 0 0 1-13 13h-78a13 13 0 0 1-13-13Z" fill="#6c48bf"/>
+              <rect x="89" y="106" width="106" height="63" rx="13" fill="#986be3"/>
+              <path d="M98 147v-27a6 6 0 0 1 6-6h74" fill="none" stroke="#c49ff2" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M171 127h28v22h-28a11 11 0 1 1 0-22Z" fill="#c4a1f3"/>
+              <circle cx="171" cy="138" r="4" fill="#6c48bf"/>
+            </g>
+            <use class="bill" x="115" y="111" width="54" height="30" href="#cash-note" style="--cash:#a2edca;--cash-ink:#2f9677;--dx:-69px;--dy:-87px;--turn:-32deg"/>
+            <use class="bill" x="115" y="111" width="54" height="30" href="#cash-note" style="--cash:#ffd1a3;--cash-ink:#c07449;--dx:81px;--dy:-75px;--turn:28deg;--delay:.12s"/>
+            <use class="bill" x="115" y="111" width="54" height="30" href="#cash-note" style="--cash:#aee9d3;--cash-ink:#2c936f;--dx:20px;--dy:-108px;--turn:11deg;--delay:.24s"/>
+            <path class="flight-spark" d="M82 47v16m-8-8h16" stroke="#9763dd" stroke-width="2.5" stroke-linecap="round"/>
+            <path class="flight-spark" d="M202 27v12m-6-6h12" stroke="#439a7e" stroke-width="2.5" stroke-linecap="round" style="--delay:.51s"/>
+          </svg>
+        </section>
+        <section class="panel allocation" aria-labelledby="allocation-title">
+          <div class="panel-head"><div class="section-heading"><svg class="art" aria-hidden="true"><use href="#art-allocation"/></svg><div><h2 id="allocation-title">Income allocation</h2><p>Where this month's income went</p></div></div></div>
+          <div class="allocation-body">
+            <div class="donut">
+              <svg id="donut-art" viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="66" fill="none" stroke="#eee8f6" stroke-width="13"/><g id="arcs" transform="rotate(-90 80 80)"></g></svg>
+              <div class="donut-center" aria-live="polite"><strong id="donut-value"></strong><span id="donut-caption">income</span></div>
+            </div>
+            <div class="legend" id="legend" role="group" aria-label="Highlight an income allocation"></div>
+          </div>
+        </section>
+        <section class="panel budget" aria-labelledby="budget-title">
+          <div class="panel-head"><div class="section-heading"><svg class="art" aria-hidden="true"><use href="#art-budget"/></svg><div><h2 id="budget-title">Budget split</h2><p>How your planned budget is divided</p></div></div><div class="budget-total"><strong id="budget-total"></strong><span>total budget</span></div></div>
+          <div class="budget-bar" id="budget-bar" aria-hidden="true"></div>
+          <div class="budget-items" id="budget-items"></div>
+        </section>
+        <section class="panel trend" aria-labelledby="trend-title">
+          <svg class="orbits" viewBox="0 0 252 190" fill="none" stroke="currentColor" aria-hidden="true"><ellipse cx="160" cy="42" rx="124" ry="68" transform="rotate(-32 160 42)"/><ellipse cx="160" cy="42" rx="143" ry="86" transform="rotate(-32 160 42)"/><ellipse cx="160" cy="42" rx="161" ry="103" transform="rotate(-32 160 42)"/></svg>
+          <div class="panel-head">
+            <div class="trend-kicker section-heading"><svg class="art" aria-hidden="true"><use href="#art-trend"/></svg><h2 id="trend-title">Spending trend</h2></div>
+            <div class="segment" role="group" aria-label="Spending trend interval">
+              <button type="button" data-interval="daily" aria-pressed="false">Daily</button>
+              <button type="button" data-interval="weekly" aria-pressed="true">Weekly</button>
+              <button type="button" data-interval="monthly" aria-pressed="false">Monthly</button>
+            </div>
+          </div>
+          <div class="trend-stat" aria-live="polite"><strong id="average"></strong><span id="average-note"></span></div>
+          <div class="chart">
+            <div id="y-axis" class="axis y-axis" aria-hidden="true"></div>
+            <div class="plot" id="plot" tabindex="0" role="slider" aria-label="Spending data point" aria-describedby="chart-help" aria-valuemin="1" aria-valuemax="6" aria-valuenow="4">
+              <svg id="chart-art" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">
+                <defs><linearGradient id="area-fill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#bc8bff" stop-opacity=".48"/><stop offset="1" stop-color="#9a6bf6" stop-opacity=".025"/></linearGradient></defs>
+                <g id="grid"></g><g class="chart-art" id="series"><path id="field" fill="url(#area-fill)"/><path id="curve" class="curve"/></g>
+              </svg>
+              <div class="selection" id="selection" aria-hidden="true"><div class="cursor"></div><div class="tip"><small id="tip-date"></small><strong id="tip-money"></strong></div></div>
+            </div>
+            <div id="x-axis" class="axis x-axis" aria-hidden="true"></div>
+          </div>
+          <p class="sr-only" id="chart-help">Use arrow keys to move between points, or Home and End to jump to the first or last point.</p>
+          <p class="chart-note">Excludes savings, investments and transfers.</p>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+<div class="mobile-nav" aria-label="App sections in this preview"><ul class="nav-items" data-nav></ul></div>
+<script>
+(() => {
+  const $ = (query) => document.querySelector(query);
+  const $$ = (query) => [...document.querySelectorAll(query)];
+  const icon = (id, kind = 'glyph') => `<svg class="${kind}" aria-hidden="true"><use href="#${id}"/></svg>`;
+  const nav = [['Add','art-add'],['History','art-history'],['Budget','art-budget'],['Accounts','art-wallet'],['Graphs','art-trend']];
+  $$('[data-nav]').forEach((list) => { list.innerHTML = nav.map(([label, id]) => `<li ${label === 'Graphs' ? 'aria-current="page"' : ''}>${icon(id,'art')}<span>${label}</span></li>`).join(''); });
+
+  // Twelve months of invented data, so all three intervals agree with the monthly totals.
+  const totals = [198250,211720,228350,207730,237480,254050,218425,223120,242680,234250,246790,218460];
+  const incomes = [505000,505000,505000,505000,510000,560000,520000,520000,520000,520000,520000,520000];
+  const savings = [105000,115000,110000,125000,125000,155000,138000,132000,141000,139000,146000,146000];
+  const themes = [['Needs','needs','#8b83ed'],['Wants','wants','#f3a08c'],['Savings','goal','#55c5a3']];
+  const shareSets = [[50,30,20],[49,30,21],[51,29,20],[48,31,21],[52,28,20],[50,30,20]];
+  const budgets = [400000,400000,410000,410000,420000,420000];
+  const intervals = ['daily','weekly','monthly'];
+  const fullDate = new Intl.DateTimeFormat('en-GB', { day:'numeric', month:'short', timeZone:'UTC' });
+  const monthShort = new Intl.DateTimeFormat('en-GB', { month:'short', timeZone:'UTC' });
+  const monthLong = new Intl.DateTimeFormat('en-GB', { month:'long', year:'numeric', timeZone:'UTC' });
+  const number = new Intl.NumberFormat('en-SG', { minimumFractionDigits:2, maximumFractionDigits:2 });
+  const money = (cents) => `S$${number.format(cents / 100)}`;
+  const day = 86400000;
+  const months = totals.map((total, index) => {
+    const start = Date.UTC(2025, 6 + index, 1);
+    const end = Date.UTC(2025, 7 + index, 1);
+    const dates = Array.from({ length:(end - start) / day }, (_, i) => start + i * day);
+    const distribute = (size, target, seed) => {
+      const weights = Array.from({ length:size }, (_, i) => (i + seed) % 7 === 3 ? 0 : 8 + ((i + 2) * (i + 7) * (seed + 11)) % 97);
+      const sum = weights.reduce((a,b) => a + b, 0);
+      const amounts = weights.map((weight) => Math.round(weight / sum * target));
+      amounts[weights.indexOf(Math.max(...weights))] += target - amounts.reduce((a,b) => a + b, 0);
+      return amounts;
+    };
+    const amounts = index === 11
+      ? [49200,35800,74000,48300,11160].flatMap((target,i) => distribute(i === 4 ? 2 : 7,target,i + 2))
+      : distribute(dates.length,total,index);
+    return { date:start, end, total, dates, amounts };
+  });
+  const byDate = new Map(months.flatMap((month) => month.dates.map((date,i) => [date, month.amounts[i]])));
+  let monthIndex = 11;
+  let interval = 'weekly';
+  let trendEntered = false;
+  let points = [];
+  let selectedPoint = -1;
+  let activeArc = -1;
+  let values = [];
+  const chart = { left:1, right:99, top:6, bottom:97 };
+
+  function animate(element) {
+    element.classList.remove('reveal');
+    element.getBoundingClientRect();
+    element.classList.add('reveal');
+  }
+  function playTrend() {
+    animate($('#series'));
+    animate($('#selection'));
+  }
+
+  function seriesFor(month) {
+    if (interval === 'monthly') return months.slice(monthIndex - 5,monthIndex + 1).map(({ date,total }) => ({ date,amount:total }));
+    if (interval === 'daily') return month.dates.map((date,i) => ({ date, amount:month.amounts[i] }));
+    const last = month.end - day;
+    const weekday = new Date(last).getUTCDay() || 7;
+    const monday = last - (weekday - 1) * day;
+    return Array.from({ length:6 }, (_,i) => {
+      const date = monday - 7 * day * (5 - i);
+      const amount = Array.from({length:7},(_,offset) => date + offset * day)
+        .reduce((sum,current) => sum + (current < month.end ? byDate.get(current) || 0 : 0),0);
+      return { date,amount };
+    });
+  }
+  function drawChart() {
+    $('.segment').style.setProperty('--step', intervals.indexOf(interval));
+    $$('[data-interval]').forEach((button) => button.setAttribute('aria-pressed', button.dataset.interval === interval));
+    const month = months[monthIndex];
+    const series = seriesFor(month);
+    const max = Math.max(...series.map(({ amount }) => amount / 100),1);
+    const base = 10 ** Math.floor(Math.log10(max / 4));
+    const step = ([1,2,2.5,5,10].find((n) => n * base >= max / 4) || 10) * base;
+    const top = 4 * step;
+    const label = interval === 'daily' ? 'day' : interval === 'weekly' ? 'week' : 'month';
+    const average = Math.round(series.reduce((sum,{ amount }) => sum + amount,0) / series.length);
+    $('#average').textContent = money(average);
+    $('#average-note').textContent = `Average per ${label} · ${interval === 'daily' ? monthShort.format(month.date) : `${series.length} ${label}s ending in ${monthShort.format(month.date)}`}`;
+    points = series.map((point,i) => ({ ...point, x:chart.left + i / (series.length - 1) * (chart.right-chart.left), y:chart.bottom - point.amount / (100 * top) * (chart.bottom-chart.top) }));
+    const ticks = Array.from({ length:5 }, (_,i) => ({ y:chart.top + i / 4 * (chart.bottom-chart.top), value:top - i*step }));
+    $('#y-axis').innerHTML = ticks.map(({ y,value }) => `<span style="top:${y}%">${value >= 1000 ? `$${value/1000}k` : `$${value}`}</span>`).join('');
+    $('#grid').innerHTML = ticks.map(({ y }) => `<line class="grid-line" x1="0" x2="1000" y1="${y*2}" y2="${y*2}"/>`).join('');
+    const xTicks = interval === 'daily' ? [0,7,14,21,series.length-1] : [0,1,2,3,4,5];
+    $('#x-axis').innerHTML = xTicks.map((i) => `<span style="left:${points[i].x}%">${interval === 'monthly' ? monthShort.format(points[i].date) : fullDate.format(points[i].date)}</span>`).join('');
+    const coords = points.map(({ x,y }) => [x*10,y*2]);
+    const line = coords.map(([x,y],i) => {
+      if (!i) return `M ${x} ${y}`;
+      const [px,py] = coords[i-1];
+      const d = (x-px) * .41;
+      return `C ${px+d} ${py}, ${x-d} ${y}, ${x} ${y}`;
+    }).join(' ');
+    $('#curve').setAttribute('d',line);
+    $('#field').setAttribute('d',`${line} L ${coords.at(-1)[0]} ${chart.bottom*2} L ${coords[0][0]} ${chart.bottom*2} Z`);
+    $('#plot').setAttribute('aria-valuemax',points.length);
+    if (trendEntered) playTrend();
+    selectPoint(Math.floor(series.length / 2));
+  }
+
+  function selectPoint(index) {
+    selectedPoint = Math.max(0,Math.min(points.length-1,index));
+    const point = points[selectedPoint];
+    if (!point) return;
+    const selection = $('#selection');
+    const width = selection.offsetWidth || 1;
+    const margin = Math.min(42,51 / width * 100);
+    const nearTop = point.y / 100 * selection.offsetHeight < 54;
+    const shiftX = nearTop ? (point.x < 64 ? 1 : -1) * 59 / width * 100 : 0;
+    selection.style.setProperty('--x',`${point.x}%`);
+    selection.style.setProperty('--y',`${point.y}%`);
+    selection.style.setProperty('--tip-x',`${Math.max(margin,Math.min(100-margin,point.x + shiftX))}%`);
+    selection.style.setProperty('--tip-shift',nearTop ? '-15%' : 'calc(-100% - 10px)');
+    const date = interval === 'monthly' ? monthShort.format(point.date) : `${interval === 'weekly' ? 'Week of ' : ''}${fullDate.format(point.date)}`;
+    const amount = money(point.amount);
+    $('#tip-date').textContent = date;
+    $('#tip-money').textContent = amount;
+    $('#plot').setAttribute('aria-valuenow',selectedPoint + 1);
+    $('#plot').setAttribute('aria-valuetext',`${date}, ${amount} ordinary spend`);
+  }
+
+  function selectArc(index) {
+    activeArc = index;
+    const value = index < 0 ? [incomes[monthIndex], 'income'] : values[index];
+    $('#donut-value').textContent = money(value[0]);
+    $('#donut-caption').textContent = value[1];
+    $$('#arcs circle').forEach((arc,i) => { arc.style.opacity = index < 0 || i === index ? 1 : .23; });
+    $$('#legend button').forEach((button,i) => button.setAttribute('aria-pressed',i === index));
+    if (index >= 0) animate($('.donut-center'));
+  }
+  function drawAllocation(total, income, saved) {
+    values = [[total,'Spent','#9368ee'],[saved,'Saved / invested','#45c49b'],[income-total-saved,'Unallocated','#f5ae7b']];
+    let start = 0;
+    $('#arcs').innerHTML = values.map(([value,label,color]) => {
+      const share = value / income * 100;
+      const offset = -start - 2.2;
+      start += share;
+      return `<circle class="arc" cx="80" cy="80" r="66" fill="none" stroke="${color}" stroke-width="13" stroke-linecap="round" pathLength="100" stroke-dashoffset="${offset}" style="--dash:${Math.max(0,share - 4.4)}"/>`;
+    }).join('');
+    $('#legend').innerHTML = values.map(([value,label,color],i) => `<button type="button" data-arc="${i}" aria-pressed="false"><i class="swatch" style="--mark:${color}"></i><span>${label}</span><strong>${money(value)}</strong></button>`).join('');
+    selectArc(-1);
+    animate($('#donut-art'));
+  }
+
+  function drawMonth() {
+    const current = months[monthIndex];
+    $('#month-label span').textContent = monthLong.format(current.date);
+    $('#prev-month').disabled = monthIndex === 6;
+    $('#next-month').disabled = monthIndex === 11;
+    $('#spent').textContent = money(current.total);
+    const previous = months[monthIndex - 1];
+    const delta = (current.total - previous.total) / previous.total;
+    const comparison = $('#comparison');
+    comparison.dataset.tone = delta > 0 ? 'more' : 'less';
+    comparison.querySelector('span').textContent = `${Math.abs(delta * 100).toFixed(1)}% ${delta > 0 ? 'more' : 'less'} than ${monthShort.format(previous.date)}`;
+    animate($('#spending-hero'));
+    drawChart();
+    drawAllocation(current.total,incomes[monthIndex],savings[monthIndex]);
+    const budget = budgets[monthIndex-6];
+    const shares = shareSets[monthIndex-6];
+    $('#budget-total').textContent = money(budget);
+    if (!$('#budget-bar').children.length) {
+      $('#budget-bar').innerHTML = themes.map(([, , color]) => `<span style="--mark:${color}"></span>`).join('');
+    }
+    [...$('#budget-bar').children].forEach((span,i) => span.style.setProperty('--share',shares[i]));
+    $('#budget-items').innerHTML = themes.map(([label,id],i) => `<div class="budget-item">${icon(`art-${id}`,'art')}<div><span>${label}</span><strong>${money(budget * shares[i] / 100)}</strong></div><small>${shares[i]}%</small></div>`).join('');
+  }
+
+  const plot = $('#plot');
+  function pointAt(event) {
+    const bounds = plot.getBoundingClientRect();
+    const fraction = ((event.clientX-bounds.left) / bounds.width * 100 - chart.left) / (chart.right-chart.left);
+    selectPoint(Math.round(fraction * (points.length - 1)));
+  }
+  plot.addEventListener('pointermove',(event) => { if (event.pointerType === 'mouse') pointAt(event); });
+  plot.addEventListener('click',pointAt);
+  plot.addEventListener('keydown',(event) => {
+    const shifts = { ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1 };
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? points.length-1 : event.key in shifts ? selectedPoint + shifts[event.key] : null;
+    if (next === null) return;
+    event.preventDefault();
+    selectPoint(next);
+  });
+  $('#legend').addEventListener('click',(event) => {
+    const button = event.target.closest('[data-arc]');
+    if (!button) return;
+    const index = Number(button.dataset.arc);
+    selectArc(activeArc === index ? -1 : index);
+  });
+  $$('[data-interval]').forEach((button) => button.addEventListener('click',() => { if (interval !== button.dataset.interval) { interval = button.dataset.interval; drawChart(); } }));
+  $('#prev-month').addEventListener('click',() => { if (monthIndex > 6) { monthIndex -= 1; drawMonth(); } });
+  $('#next-month').addEventListener('click',() => { if (monthIndex < 11) { monthIndex += 1; drawMonth(); } });
+  $('#replay').addEventListener('click',() => animate($('#spending-hero')));
+  const entry = new IntersectionObserver((entries) => {
+    entries.forEach(({isIntersecting,target}) => {
+      if (!isIntersecting) return;
+      entry.unobserve(target);
+      if (target.classList.contains('trend')) {
+        trendEntered = true;
+        playTrend();
+      } else {
+        animate($('#budget-bar'));
+      }
+    });
+  }, {threshold:.18});
+  entry.observe($('.budget'));
+  entry.observe($('.trend'));
+  new ResizeObserver(() => selectPoint(selectedPoint)).observe(plot);
+  drawMonth();
+})();
+</script>
+</body>
+</html>
