@@ -751,7 +751,7 @@ export default function Dashboard() {
     reload();
   }
 
-  async function saveCategory(categoryId: string | null, values: { name: string; group: BudgetGroup; color: string; icon: string; budgetCents: number }) {
+  async function saveCategory(categoryId: string | null, values: { name: string; group: BudgetGroup; color: string; icon: string; budgetCents?: number }) {
     const category = categoryId ? data.categories.find((item) => item.id === categoryId) : null;
     const sourceKey = category?.id || slug(values.name);
     const sourceName = category?.sourceName || values.name.toLowerCase();
@@ -768,15 +768,17 @@ export default function Dashboard() {
       setError(result?.error || "Could not save category.");
       return;
     }
-    const budgetResponse = await apiRequest("/api/budgets", "POST", {
-      category: sourceName,
-      month,
-      amountCents: values.budgetCents,
-    });
-    if (!budgetResponse.ok) {
-      const result = await budgetResponse.json().catch(() => null);
-      setError(result?.error || "Could not save budget.");
-      return;
+    if (values.budgetCents !== undefined && values.budgetCents !== category?.budget) {
+      const budgetResponse = await apiRequest("/api/budgets", "POST", {
+        category: sourceName,
+        month,
+        amountCents: values.budgetCents,
+      });
+      if (!budgetResponse.ok) {
+        const result = await budgetResponse.json().catch(() => null);
+        setError(result?.error || "Could not save budget.");
+        return;
+      }
     }
     setModal({ type: "none" });
     reload();
@@ -1928,14 +1930,14 @@ function CategoryModal({
   onClose
 }: {
   category?: Category;
-  onSave: (categoryId: string | null, values: { name: string; group: BudgetGroup; color: string; icon: string; budgetCents: number }) => Promise<void>;
+  onSave: (categoryId: string | null, values: { name: string; group: BudgetGroup; color: string; icon: string; budgetCents?: number }) => Promise<void>;
   onClose: () => void;
 }) {
   const [name, setName] = useState(category?.name || "");
   const [group, setGroup] = useState<BudgetGroup>(category?.group || "Needs");
   const [color, setColor] = useState(category?.color || CATEGORY_COLORS[0]);
   const [icon, setIcon] = useState(category?.icon || "Wallet");
-  const [budget, setBudget] = useState(category?.budget ? String(category.budget / 100) : "0");
+  const [budget, setBudget] = useState(category?.budget === undefined ? "" : String(category.budget / 100));
   const [error, setError] = useState("");
   const saveAction = usePendingAction();
 
@@ -1945,8 +1947,8 @@ function CategoryModal({
       setError("Name is required.");
       return;
     }
-    const budgetCents = Math.round(Number(budget) * 100);
-    if (!Number.isFinite(budgetCents) || budgetCents < 0) {
+    const budgetCents = budget.trim() ? Math.round(Number(budget) * 100) : undefined;
+    if (budgetCents !== undefined && (!Number.isSafeInteger(budgetCents) || budgetCents < 0 || budgetCents > 2_147_483_647)) {
       setError("Budget is not valid.");
       return;
     }
