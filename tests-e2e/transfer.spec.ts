@@ -1,12 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { launchAuthenticated, syntheticInitData } from "./auth";
+import { launchAuthenticated } from "./auth";
 
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, trace: "off", screenshot: "off", video: "off" });
 
 test("a grouped transfer persists both account balance changes", async ({ page }) => {
   page.setDefaultTimeout(10000);
-  const initData = syntheticInitData(900000000001);
-  await launchAuthenticated(page, initData);
+  await launchAuthenticated(page);
 
   const nav = page.getByRole("navigation", { name: "App sections" });
   await nav.getByRole("button", { name: "Accounts" }).click();
@@ -20,9 +19,7 @@ test("a grouped transfer persists both account balance changes", async ({ page }
     await expect(page.locator("article").filter({ hasText: name })).toContainText(`${opening}.00`);
   }
 
-  // The Next.js development indicator can cover this mobile navigation button.
-  await nav.getByRole("button", { name: "Add" }).focus();
-  await page.keyboard.press("Enter");
+  await nav.getByRole("button", { name: "Add" }).click();
   await page.getByRole("radio", { name: "Transfer" }).click({ timeout: 10000 });
   await page.getByLabel("Amount", { exact: true }).fill("37.25");
   await page.getByLabel("What was this for? Optional").fill("Synthetic paired transfer");

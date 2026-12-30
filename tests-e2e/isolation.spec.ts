@@ -1,38 +1,45 @@
 import { expect, test } from "@playwright/test";
-import { syntheticInitData } from "./auth";
+import { Pool } from "pg";
+import { apiHeaders } from "./auth";
 
-test("users cannot read or mutate another user's transaction", async ({ request }) => {
-  const owner = { "X-Telegram-Init-Data": syntheticInitData(900000000002) };
-  const other = { "X-Telegram-Init-Data": syntheticInitData(900000000003) };
-  const account = await request.post("/api/accounts", { headers: owner, data: { accountKey: "isolation-wallet", name: "Isolation Wallet", accountType: "cash" } });
-  expect(account.ok()).toBeTruthy();
-  const accountId = (await account.json()).id;
-  const date = "2026-01-15";
-  const data = { kind: "expense", category: "food", accountId, description: "Private synthetic expense", amountCents: -1234, occurredOn: date };
-  const created = await request.post("/api/transactions", { headers: owner, data });
-  expect(created.ok()).toBeTruthy();
-  const id = (await created.json()).id;
-  const history = "/api/transactions/history?month=2026-01";
-  const ownerHistory = await request.get(history, { headers: owner });
-  expect(ownerHistory.ok()).toBeTruthy();
-  expect(JSON.stringify(await ownerHistory.json())).toContain("Private synthetic expense");
-  const otherHistory = await request.get(history, { headers: other });
-  expect(otherHistory.ok()).toBeTruthy();
-  expect(JSON.stringify(await otherHistory.json())).not.toContain("Private synthetic expense");
-  await request.patch(`/api/transactions/${id}`, { headers: other, data: { ...data, description: "Unauthorized edit" } });
-  await request.delete(`/api/transactions/${id}`, { headers: other });
-  const after = await request.get(history, { headers: owner });
-  expect(after.ok()).toBeTruthy();
-  const body = JSON.stringify(await after.json());
-  expect(body).toContain("Private synthetic expense");
-  expect(body).not.toContain("Unauthorized edit");
+test("dashboard endpoints require the configured API key", async ({ request }) => {
+  const url = "/api/summary?month=2026-01";
+  expect((await request.get(url)).status()).toBe(401);
+  expect((await request.get(url, { headers: { "X-API-Key": "wrong-key" } })).status()).toBe(401);
+  expect((await request.get(url, { headers: apiHeaders() })).status()).toBe(200);
 });
 
-test("invalid signature and expired signed data cannot access protected data", async ({ request }) => {
-  const valid = new URLSearchParams(syntheticInitData(900000000002));
-  valid.set("user", JSON.stringify({ id: 900000000003, first_name: "Synthetic" }));
-  for (const value of [valid.toString(), syntheticInitData(900000000002, Math.floor(Date.now() / 1000) - 86401)]) {
-    const response = await request.get("/api/transactions/history?month=2026-01", { headers: { "X-Telegram-Init-Data": value } });
-    expect(response.status()).toBe(401);
+test("the owner's API key cannot read or mutate another user's transaction", async ({ request }) => {
+  const headers = apiHeaders();
+  const foreignOwner = 900000000003;
+  const month = "2026-01";
+  const description = "Other user's synthetic expense";
+  const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+  try {
+    await pool.query("insert into public.users (telegram_user_id) values ($1)", [foreignOwner]);
+    const { rows: [foreign] } = await pool.query<{ id: string }>(`
+      insert into public.transactions (telegram_user_id, kind, category, description, amount_cents, occurred_on)
+      values ($1, 'expense', 'food', $2, -1234, '2026-01-15') returning id
+    `, [foreignOwner, description]);
+
+    const account = await request.post("/api/accounts", { headers, data: {
+      accountKey: "isolation-wallet", name: "Isolation Wallet", accountType: "cash"
+    } });
+    expect(account.status()).toBe(200);
+    const { id: accountId } = await account.json();
+    const history = await request.get(`/api/transactions/history?month=${month}&userId=${foreignOwner}`, { headers });
+    expect(history.status()).toBe(200);
+    expect((await history.json()).items).not.toEqual(expect.arrayContaining([expect.objectContaining({ description })]));
+
+    const url = `/api/transactions/${foreign.id}`;
+    const change = await request.patch(url, { headers, data: {
+      kind: "expense", category: "food", accountId, description: "Unauthorized edit", amountCents: -1400, occurredOn: `${month}-15`
+    } });
+    expect(change.status()).toBe(400);
+    expect((await request.delete(url, { headers })).status()).toBe(400);
+    const { rows } = await pool.query("select description, amount_cents from public.transactions where id = $1", [foreign.id]);
+    expect(rows).toEqual([{ description, amount_cents: -1234 }]);
+  } finally {
+    await pool.end();
   }
 });

@@ -1,19 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { launchAuthenticated, syntheticInitData } from "./auth";
+import { launchAuthenticated } from "./auth";
 
 // Authentication-bearing URLs and browser state must not be recorded in artifacts.
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, trace: "off", screenshot: "off", video: "off" });
 
-test("expired and malformed authentication are rejected", async ({ request }) => {
-  for (const value of [syntheticInitData(900000000001, 1), "invalid"]) {
-    const response = await request.get("/api/summary?month=2026-01", { headers: { "X-Telegram-Init-Data": value } });
-    expect(response.status()).toBe(401);
-  }
-});
-
 test("budget progress reflects classified spending after reload", async ({ page }) => {
-  const initData = syntheticInitData(900000000001);
-  await launchAuthenticated(page, initData);
+  await launchAuthenticated(page);
 
   const nav = page.getByRole("navigation", { name: "App sections" });
   await nav.getByRole("button", { name: "Accounts" }).click();
@@ -57,8 +49,7 @@ test("budget progress reflects classified spending after reload", async ({ page 
 });
 
 test("a classified transaction survives creation and editing, then deletion", async ({ page }) => {
-  const initData = syntheticInitData(900000000001);
-  await launchAuthenticated(page, initData);
+  await launchAuthenticated(page);
 
   const nav = page.getByRole("navigation", { name: "App sections" });
   await nav.getByRole("button", { name: "Accounts" }).click();

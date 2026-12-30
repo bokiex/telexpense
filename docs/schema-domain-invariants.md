@@ -48,6 +48,7 @@ protect against zero-valued grouped legs; those are cross-row and legacy-data
 concerns, not safe row checks here. Account deletion can leave transfer account
 references null, so no new non-null account check is imposed.
 
-The SQL regression fixture runs in a rolled-back transaction on the disposable
-local database created by `npm run test:e2e`; the ordinary `npm test` checks
-schema/migration alignment but does not execute PostgreSQL.
+These fixtures target the historical Supabase schema. `npm test` still checks
+snapshot and migration alignment. The current [CI browser suite](e2e.md)
+applies the active `db/schema.sql` twice on disposable PostgreSQL and does not
+run the historical Supabase fixtures.

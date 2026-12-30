@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { launchAuthenticated, syntheticInitData } from "./auth";
+import { apiHeaders, launchAuthenticated } from "./auth";
 
 test("payment source type changes do not erase statement payments", async ({ request }) => {
-  const headers = { "X-Telegram-Init-Data": syntheticInitData(900000000001) };
+  const headers = apiHeaders();
   const post = async (url: string, data: object) => {
     const response = await request.post(url, { headers, data });
     expect(response.ok()).toBe(true);
@@ -33,7 +33,7 @@ test("payment source type changes do not erase statement payments", async ({ req
 });
 
 test("editing an overpayment does not restore an imported paid portion", async ({ request }) => {
-  const headers = { "X-Telegram-Init-Data": syntheticInitData(900000000001) };
+  const headers = apiHeaders();
   const post = async (url: string, data: object) => {
     const response = await request.post(url, { headers, data });
     expect(response.ok()).toBe(true);
@@ -61,8 +61,7 @@ test("editing an overpayment does not restore an imported paid portion", async (
 });
 
 test("changing a payment source type refreshes the displayed card status", async ({ page, request }) => {
-  const initData = syntheticInitData(900000000001);
-  const headers = { "X-Telegram-Init-Data": initData };
+  const headers = apiHeaders();
   const post = async (url: string, data: object) => {
     const response = await request.post(url, { headers, data });
     expect(response.ok()).toBe(true);
@@ -73,7 +72,7 @@ test("changing a payment source type refreshes the displayed card status", async
   const card = await post("/api/accounts", { accountKey: "statement-refresh-card", name: "Refresh card", accountType: "card" });
   await post("/api/card-statements", { accountId: card.id, closingDate: "2024-01-31", dueDate: "2024-02-20", originalAmountCents: 10000, remainingAmountCents: 10000 });
   await post("/api/transfers", { fromAccountId: bank.id, toAccountId: card.id, description: "Refresh payment", amountCents: 3000, occurredOn: "2024-02-01" });
-  await launchAuthenticated(page, initData);
+  await launchAuthenticated(page);
   await page.getByRole("navigation", { name: "App sections" }).getByRole("button", { name: "Accounts" }).click();
   const cardView = page.locator("article").filter({ hasText: "Refresh card" });
   await expect(cardView).toContainText("Next unpaid statement: 70.00");
@@ -89,8 +88,7 @@ test("changing a payment source type refreshes the displayed card status", async
 
 for (const delayOldResponse of [false, true]) {
   test(`card statements refresh after the summary following recurring materialization${delayOldResponse ? " despite an older in-flight response" : ""}`, async ({ page, request }) => {
-    const initData = syntheticInitData(900000000001);
-    const headers = { "X-Telegram-Init-Data": initData };
+    const headers = apiHeaders();
     const post = async (url: string, data: object) => {
       const response = await request.post(url, { headers, data });
       expect(response.ok()).toBe(true);
@@ -100,7 +98,7 @@ for (const delayOldResponse of [false, true]) {
     await post("/api/accounts", { accountKey: `materialize-bank-${suffix}`, name: `Materialize bank ${suffix}`, accountType: "bank" });
     const card = await post("/api/accounts", { accountKey: `materialize-card-${suffix}`, name: `Materialize card ${suffix}`, accountType: "card" });
     await post("/api/card-statements", { accountId: card.id, closingDate: "2024-01-31", dueDate: "2024-02-20", originalAmountCents: 10000, remainingAmountCents: 10000 });
-    await launchAuthenticated(page, initData);
+    await launchAuthenticated(page);
     let releaseSummary = () => {};
     let summaryCaptured = () => {};
     const summaryReady = new Promise<void>((resolve) => { summaryCaptured = resolve; });
@@ -176,8 +174,7 @@ for (const delayOldResponse of [false, true]) {
 }
 
 test("editing an account back to card reloads its statements", async ({ page, request }) => {
-  const initData = syntheticInitData(900000000001);
-  const headers = { "X-Telegram-Init-Data": initData };
+  const headers = apiHeaders();
   const account = { accountKey: "statement-reappearing-card", name: "Reappearing card", accountType: "card" };
   const created = await request.post("/api/accounts", { headers, data: account });
   expect(created.status()).toBe(200);
@@ -185,7 +182,7 @@ test("editing an account back to card reloads its statements", async ({ page, re
   const imported = await request.post("/api/card-statements", { headers, data: { accountId: id, closingDate: "2024-01-31", dueDate: "2024-02-20", originalAmountCents: 4200, remainingAmountCents: 4200 } });
   expect(imported.status()).toBe(201);
   expect((await request.post("/api/accounts", { headers, data: { ...account, accountType: "cash" } })).status()).toBe(200);
-  await launchAuthenticated(page, initData);
+  await launchAuthenticated(page);
   await page.getByRole("navigation", { name: "App sections" }).getByRole("button", { name: "Accounts" }).click();
   const card = page.locator("article").filter({ hasText: account.name });
   await expect(card).toContainText("Cash");

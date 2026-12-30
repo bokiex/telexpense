@@ -1,11 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { launchAuthenticated, syntheticInitData } from "./auth";
+import { apiHeaders, launchAuthenticated } from "./auth";
 
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, timezoneId: "UTC", trace: "off", screenshot: "off", video: "off" });
 
 test("a due monthly rule materializes once and remains singular after reloads", async ({ page }) => {
-  const initData = syntheticInitData(900000000002);
-  await launchAuthenticated(page, initData);
+  await launchAuthenticated(page);
 
   const nav = page.getByRole("navigation", { name: "App sections" });
   await nav.getByRole("button", { name: "Budget" }).click();
@@ -38,7 +37,7 @@ test("a due monthly rule materializes once and remains singular after reloads", 
   // A reload may use the dashboard cache, so explicitly invoke the real
   // authenticated summary endpoint each time before checking durable history.
   for (let attempt = 0; attempt < 3; attempt++) {
-    const response = await page.request.get("/api/summary", { headers: { "X-Telegram-Init-Data": initData } });
+    const response = await page.request.get("/api/summary", { headers: apiHeaders() });
     expect(response.ok()).toBeTruthy();
     await page.reload();
     await nav.getByRole("button", { name: "History" }).click();

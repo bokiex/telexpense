@@ -12,6 +12,20 @@ jobs:
   validation:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: telexpense_e2e
+          POSTGRES_USER: telexpense_test
+          POSTGRES_PASSWORD: disposable-ci-only
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U telexpense_test -d telexpense_e2e"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,16 +37,8 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
 
-  e2e:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Run isolated browser journeys
+      - name: Test the production build against disposable PostgreSQL
+        env:
+          E2E_DATABASE_URL: postgresql://telexpense_test:disposable-ci-only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/telexpense_e2e
         run: npm run test:e2e

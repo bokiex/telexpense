@@ -1,9 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { syntheticInitData } from "./auth";
+import { apiHeaders } from "./auth";
 
 test("card purchases and grouped payments preserve balances and spending", async ({ request }) => {
-  const headers = { "X-Telegram-Init-Data": syntheticInitData(900000000001) };
-  const other = { "X-Telegram-Init-Data": syntheticInitData(900000000003) };
+  const headers = apiHeaders();
   const month = "2026-02";
   const occurredOn = `${month}-10`;
   const category = "card workflow food";
@@ -39,12 +38,6 @@ test("card purchases and grouped payments preserve balances and spending", async
   const afterPayment = await check(88000, -23000);
   const group = afterPayment.recent.find((tx: { description: string }) => tx.description === payment.description).transferGroupId;
   expect(group).toBeTruthy();
-  const foreignSummary = await request.get(`/api/summary?month=${month}`, { headers: other });
-  expect(foreignSummary.status()).toBe(200);
-  expect((await foreignSummary.json()).accounts.some((a: { id: number }) => a.id === card.id)).toBe(false);
-  await request.patch(`/api/transfers/${group}`, { headers: other, data: { ...payment, amountCents: 1 } });
-  await request.delete(`/api/transfers/${group}`, { headers: other });
-  await check(88000, -23000);
   const edited = await request.patch(`/api/transfers/${group}`, { headers, data: { ...payment, amountCents: 20000 } });
   expect(edited.status()).toBe(200);
   await check(80000, -15000);
