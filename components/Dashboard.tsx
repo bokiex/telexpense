@@ -377,7 +377,8 @@ export default function Dashboard() {
   const [summaryRevision, setSummaryRevision] = useState(0);
   const [history, setHistory] = useState<RecentTransaction[] | null>(null);
   const [historyCursor, setHistoryCursor] = useState<HistoryPage["nextCursor"]>(null);
-  const [historyPageCount, setHistoryPageCount] = useState(0);
+  const historyPageCount = useRef(0);
+  const historyScope = useRef<string | null>(null);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyError, setHistoryError] = useState("");
   const [historyRetryKey, setHistoryRetryKey] = useState(0);
@@ -489,77 +490,56 @@ export default function Dashboard() {
     };
   }, [summarySavedAt]);
 
+  const currentSummary = summary?.month === month ? summary : null;
+  const summaryReady = currentSummary !== null;
   useEffect(() => {
-    if (activeTab !== "transactions") return;
-    let ignore = false;
-    const requestVersion = ++historyRequestVersion.current;
-    async function loadHistory() {
+    if (activeTab !== "transactions" || !summaryReady) {
+      historyScope.current = null;
+      return;
+    }
+    // Summary may materialize due transactions. Fetch History only after that
+    // request finishes, and refresh the same number of pages on subsequent loads.
+    const scope = `${month}:${historyRetryKey}`;
+    const sameScope = historyScope.current === scope;
+    historyScope.current = scope;
+    if (!sameScope) {
       setHistory(null);
       setHistoryCursor(null);
-      setHistoryPageCount(0);
-      setHistoryLoading(true);
-      setHistoryError("");
-      try {
-        const page = await fetchHistoryPage(month, null, "Could not load transaction history.");
-        if (!ignore && historyRequestVersion.current === requestVersion) {
-          setHistory(page.items);
-          setHistoryCursor(page.nextCursor);
-          setHistoryPageCount(1);
-        }
-      } catch (loadError) {
-        if (!ignore && historyRequestVersion.current === requestVersion) {
-          setHistoryError(loadError instanceof Error ? loadError.message : "Could not load transaction history.");
-        }
-      } finally {
-        if (!ignore && historyRequestVersion.current === requestVersion) setHistoryLoading(false);
-      }
+      historyPageCount.current = 0;
     }
-    loadHistory();
-    return () => {
-      ignore = true;
-      if (historyRequestVersion.current === requestVersion) historyRequestVersion.current += 1;
-    };
-  }, [activeTab, month, historyRetryKey]);
-
-  useEffect(() => {
-    if (activeTab !== "transactions" || !refreshKey || !history) return;
-    let ignore = false;
+    const pagesToRefresh = Math.max(1, historyPageCount.current);
     const requestVersion = ++historyRequestVersion.current;
-    async function refreshHistory() {
+    async function loadHistory() {
       setHistoryLoading(true);
       setHistoryError("");
       try {
-        const pagesToRefresh = Math.max(1, historyPageCount);
         const items: RecentTransaction[] = [];
         let cursor: HistoryPage["nextCursor"] = null;
         let pagesFetched = 0;
         do {
-          const page = await fetchHistoryPage(month, cursor, "Could not refresh transaction history.");
+          const page = await fetchHistoryPage(month, cursor, "Could not load transaction history.");
+          if (historyRequestVersion.current !== requestVersion) return;
           items.push(...page.items);
           cursor = page.nextCursor;
-          pagesFetched += 1;
+          pagesFetched++;
         } while (pagesFetched < pagesToRefresh && cursor);
-        if (!ignore && historyRequestVersion.current === requestVersion) {
-          setHistory(items);
-          setHistoryCursor(cursor);
-          setHistoryPageCount(pagesFetched);
-        }
-      } catch (refreshError) {
-        if (!ignore && historyRequestVersion.current === requestVersion) {
-          setHistoryError(refreshError instanceof Error ? refreshError.message : "Could not refresh transaction history.");
+        setHistory(items);
+        setHistoryCursor(cursor);
+        historyPageCount.current = pagesFetched;
+      } catch (loadError) {
+        if (historyRequestVersion.current === requestVersion) {
+          setHistoryError(loadError instanceof Error ? loadError.message : "Could not load transaction history.");
         }
       } finally {
-        if (!ignore && historyRequestVersion.current === requestVersion) setHistoryLoading(false);
+        if (historyRequestVersion.current === requestVersion) setHistoryLoading(false);
       }
     }
-    refreshHistory();
+    void loadHistory();
     return () => {
-      ignore = true;
       if (historyRequestVersion.current === requestVersion) historyRequestVersion.current += 1;
     };
-  }, [refreshKey]);
+  }, [activeTab, month, historyRetryKey, summaryReady, summaryRevision]);
 
-  const currentSummary = summary?.month === month ? summary : null;
   const data = useMemo(() => buildAppData(currentSummary), [currentSummary]);
   const historyData = useMemo(
     () => buildAppData(currentSummary, history || currentSummary?.recent),
@@ -567,8 +547,6 @@ export default function Dashboard() {
   );
   const reload = () => {
     dashboardCache()?.invalidate();
-    historyRequestVersion.current += 1;
-    if (activeTab === "transactions" && history === null) setHistoryRetryKey((value) => value + 1);
     setRefreshKey((value) => value + 1);
   };
 
@@ -589,7 +567,7 @@ export default function Dashboard() {
       if (historyRequestVersion.current !== requestVersion) return;
       setHistory((current) => [...(current || []), ...page.items]);
       setHistoryCursor(page.nextCursor);
-      setHistoryPageCount((current) => current + 1);
+      historyPageCount.current++;
     } catch (loadError) {
       if (historyRequestVersion.current === requestVersion) {
         setHistoryError(loadError instanceof Error ? loadError.message : "Could not load more transactions.");
