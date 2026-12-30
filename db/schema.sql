@@ -497,6 +497,7 @@ as $$
           and s.category_id = c.id
         where c.id = r.category_id
           and c.telegram_user_id = r.telegram_user_id
+          and c.active
           and (r.subcategory_id is null or s.id is not null)
       ))
       and not exists (
@@ -596,6 +597,7 @@ as $$
           and s.category_id = c.id
         where c.id = r.category_id
           and c.telegram_user_id = r.telegram_user_id
+          and c.active
           and (r.subcategory_id is null or s.id is not null)
       ))
       and not exists (

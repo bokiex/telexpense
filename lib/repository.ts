@@ -979,7 +979,7 @@ async function saveCategoryMetadata(
   telegramUserId: number,
   sourceKey: string,
   sourceName: string,
-  metadata: { name: string; budget_group: BudgetGroup; color: string; icon: string; active: boolean }
+  metadata: { name?: string; budget_group?: BudgetGroup; color?: string; icon?: string; active: boolean }
 ) {
   sourceKey = normalizeIdentity(sourceKey);
   sourceName = normalizeIdentity(sourceName);
@@ -993,10 +993,10 @@ async function saveCategoryMetadata(
       if (normalizeIdentity(row.source_name) !== sourceName) throw new CategoryIdentityConflict();
       const { rows } = await query<{ id: string | number }>(
         `update public.categories
-            set name = $5,
-                budget_group = $6,
-                color = $7,
-                icon = $8,
+            set name = coalesce($5, name),
+                budget_group = coalesce($6, budget_group),
+                color = coalesce($7, color),
+                icon = coalesce($8, icon),
                 active = $9,
                 updated_at = now()
           where telegram_user_id = $1
@@ -1029,10 +1029,10 @@ async function saveCategoryMetadata(
           telegramUserId,
           sourceKey,
           sourceName,
-          metadata.name,
-          metadata.budget_group,
-          metadata.color,
-          metadata.icon,
+          metadata.name ?? titleCase(sourceName),
+          metadata.budget_group ?? "Needs",
+          metadata.color ?? "#4ade80",
+          metadata.icon ?? "Wallet",
           metadata.active
         ]
       );
@@ -1124,13 +1124,7 @@ function isUniqueViolation(error: { code?: string }) {
 }
 
 export async function deleteCategoryMetadata(telegramUserId: number, sourceKey: string, sourceName: string) {
-  await saveCategoryMetadata(telegramUserId, sourceKey, sourceName, {
-    name: titleCase(sourceName),
-    budget_group: "Needs",
-    color: "#4ade80",
-    icon: "Wallet",
-    active: false
-  });
+  await saveCategoryMetadata(telegramUserId, sourceKey, sourceName, { active: false });
 }
 
 export async function getStoredCategories(telegramUserId: number): Promise<StoredCategory[]> {
