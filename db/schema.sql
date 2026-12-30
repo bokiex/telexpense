@@ -491,8 +491,13 @@ create or replace function public.materialize_recurring_transactions(
   batch_size integer default 100
 )
 returns table(users_processed bigint, rules_materialized bigint)
-language sql volatile security invoker set search_path = public
+language plpgsql volatile security invoker set search_path = public
 as $$
+begin
+  -- Both entry points claim rules for the same month. Wait before executing
+  -- the candidate query so it starts with a fresh view of committed claims.
+  perform pg_advisory_xact_lock(197849, hashtext(target_month));
+  return query
   with candidates as (
     select r.*,
            (
@@ -588,7 +593,8 @@ as $$
     where not leg.destination or (r.rule_type <> 'subscription' and r.to_account_id is not null)
     returning recurring_rule_id
   )
-  select count(distinct telegram_user_id)::bigint, count(*)::bigint from claimed
+  select count(distinct telegram_user_id)::bigint, count(*)::bigint from claimed;
+end;
 $$;
 
 create or replace function public.materialize_recurring_transactions_for_user(
@@ -597,8 +603,12 @@ create or replace function public.materialize_recurring_transactions_for_user(
   batch_size integer default 100
 )
 returns table(users_processed bigint, rules_materialized bigint)
-language sql volatile security invoker set search_path = public
+language plpgsql volatile security invoker set search_path = public
 as $$
+begin
+  -- Same lock as the global entry point.
+  perform pg_advisory_xact_lock(197849, hashtext(target_month));
+  return query
   with candidates as (
     select r.*,
            (substr(md5(r.telegram_user_id::text || ':' || r.id::text || ':' || target_month), 1, 8) || '-' ||
@@ -672,6 +682,7 @@ as $$
     returning recurring_rule_id
   )
   select count(distinct telegram_user_id)::bigint, count(*)::bigint from claimed;
+end;
 $$;
 
 create or replace function public.account_transaction_balances(target_user_id bigint)
