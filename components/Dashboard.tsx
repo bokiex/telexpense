@@ -338,12 +338,22 @@ async function fetchHistoryPage(month: string, cursor: HistoryPage["nextCursor"]
   return (await response.json()) as HistoryPage;
 }
 
+let dashboardCacheState: { key: string; cache: ReturnType<typeof createDashboardCache> } | null = null;
+
 function dashboardCache() {
-  try {
-    return getStoredApiKey() ? createDashboardCache(window.localStorage, 0) : null;
-  } catch {
+  const key = getStoredApiKey();
+  if (!key) {
+    dashboardCacheState = null;
     return null;
   }
+  if (dashboardCacheState?.key !== key) {
+    const entries = new Map<string, string>();
+    dashboardCacheState = { key, cache: createDashboardCache({
+      getItem: (name) => entries.get(name) ?? null,
+      setItem: (name, value) => entries.set(name, value)
+    }, 0) };
+  }
+  return dashboardCacheState.cache;
 }
 
 export default function Dashboard() {
@@ -382,6 +392,14 @@ export default function Dashboard() {
     let ignore = false;
     async function load() {
       setError("");
+      // Older builds persisted financial summaries even after a key stopped working.
+      try {
+        const storage = window.localStorage;
+        for (let i = storage.length - 1; i >= 0; i--) {
+          const key = storage.key(i);
+          if (key?.startsWith("telexpense:dashboard:v1:")) storage.removeItem(key);
+        }
+      } catch { /* Storage is optional. */ }
       if (!getStoredApiKey()) {
         if (!ignore) {
           setAuthRequired(true);
@@ -408,6 +426,10 @@ export default function Dashboard() {
         if (response.status === 401) {
           const body = await response.json().catch(() => null);
           if (!ignore) {
+            dashboardCacheState = null;
+            setSummary(null);
+            setSummarySavedAt(null);
+            setHistory(null);
             setAuthRequired(true);
             setError(body?.error || "Invalid API key.");
           }
@@ -876,10 +898,15 @@ export default function Dashboard() {
   }
 
   function updateApiKey(nextKey: string) {
+    if (nextKey.trim() !== getStoredApiKey()) {
+      dashboardCacheState = null;
+      setSummary(null);
+      setSummarySavedAt(null);
+      setHistory(null);
+    }
     setStoredApiKey(nextKey);
     setModal({ type: "none" });
     if (!nextKey.trim()) {
-      setSummary(null);
       setAuthRequired(true);
       setError("");
       return;
