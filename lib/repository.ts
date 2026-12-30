@@ -1355,35 +1355,34 @@ async function getPortfolioSnapshots(
     [telegramUserId, month]
   );
 
-  const latestRows = Array.from(
-    rows
-      .reduce((map, row) => {
-        const accountId = Number(row.account_id);
-        if (!map.has(accountId)) map.set(accountId, row);
-        return map;
-      }, new Map<number, (typeof rows)[number]>())
-      .values()
-  );
-  const contributionCutoffs = new Map(latestRows.map((row) => [Number(row.account_id), row.month] as const));
-  const contributions = await getInvestmentContributionTotals(telegramUserId, contributionCutoffs);
-
-  return latestRows.map((row) => {
+  const latest = new Map<number, (typeof rows)[number]>();
+  const previous = new Map<number, (typeof rows)[number]>();
+  for (const row of rows) {
     const accountId = Number(row.account_id);
-    const previous = rows.find((candidate) => Number(candidate.account_id) === accountId && candidate.month < row.month);
+    if (!latest.has(accountId)) latest.set(accountId, row);
+    else if (!previous.has(accountId)) previous.set(accountId, row);
+  }
+  const cutoffs = (snapshots: typeof latest) => new Map(Array.from(snapshots, ([id, row]) => [id, row.month]));
+  const [contributions, previousContributions] = await Promise.all([
+    getInvestmentContributionTotals(telegramUserId, cutoffs(latest)),
+    getInvestmentContributionTotals(telegramUserId, cutoffs(previous))
+  ]);
+
+  return Array.from(latest, ([accountId, row]) => {
+    const prior = previous.get(accountId);
     const account = storedAccounts.find((item) => item.id === accountId);
     const openingContributionCents = Math.max(0, account?.openingBalanceCents || 0);
     const contribution = contributions.get(accountId) || { totalCents: 0, monthCents: 0 };
     const totalContributionCents = openingContributionCents + contribution.totalCents;
-    const previousValueCents = previous
-      ? Number(previous.portfolio_value_cents)
-      : openingContributionCents + contribution.totalCents - contribution.monthCents;
+    const previousValueCents = prior ? Number(prior.portfolio_value_cents) : openingContributionCents;
+    const contributionsSincePrevious = contribution.totalCents - (previousContributions.get(accountId)?.totalCents ?? 0);
     return {
       accountId,
       month: row.month,
       portfolioValueCents: Number(row.portfolio_value_cents),
       contributionCents: totalContributionCents,
       monthlyContributionCents: contribution.monthCents,
-      marketGainLossCents: Number(row.portfolio_value_cents) - previousValueCents - contribution.monthCents
+      marketGainLossCents: Number(row.portfolio_value_cents) - previousValueCents - contributionsSincePrevious
     };
   });
 }
