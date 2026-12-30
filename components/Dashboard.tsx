@@ -9,42 +9,26 @@ import { applyCreatedTransaction } from "@/lib/dashboardTransaction";
 import {
   ArrowDownLeft,
   ArrowUpRight,
-  Banknote,
-  BookOpen,
-  Briefcase,
-  Car,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
-  Coffee,
-  Eye,
-  EyeOff,
   Filter,
-  Heart,
-  Home,
   KeyRound,
-  List,
-  Music,
   Pencil,
-  PieChart,
-  Plane,
   Plus,
-  Repeat,
   Search,
-  Shield,
-  ShoppingBag,
-  ShoppingCart,
   Trash2,
-  TrendingDown,
   TrendingUp,
-  Tv,
-  Utensils,
-  Wallet,
   X
 } from "lucide-react";
 import { displayTransferGroups, transferAccounts } from "@/lib/transfer";
 import { resolveRecurringCategoryId, resolveRecurringSubcategoryId } from "@/lib/recurringRule";
 import { THEME_BUDGET_CATEGORY_PREFIX, isThemeBudgetCategory, themeBudgetCategory } from "@/lib/budgetThemes";
 import { PendingButton, usePendingAction } from "@/components/PendingButton";
+import { BudgetSplitCard, IncomeAllocationCard, SpendingTrend, type IncomeAllocation, type SpendingSeries } from "@/components/DashboardGraphs";
+import { FinanceIcon } from "@/components/FinanceIcon";
+import { FinanceIconRail } from "@/components/FinanceIconRail";
+import { MonthlySpendingCard } from "@/components/MonthlySpendingCard";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/alert-dialog";
@@ -58,7 +42,7 @@ type BudgetGroup = "Needs" | "Wants" | "Savings";
 type TransactionType = "income" | "expense";
 type AccountType = "cash" | "bank" | "card" | "investment" | "loan" | "other";
 type RecurringRuleType = "subscription" | "account_transfer" | "investment_transfer" | "loan_payment";
-type Tab = "home" | "transactions" | "accounts" | "budget";
+type Tab = "home" | "transactions" | "accounts" | "budget" | "graphs";
 
 type CategorySpend = {
   category: string;
@@ -109,15 +93,6 @@ type BudgetHealth = {
   projectedSpendCents: number;
 };
 
-type IncomeAllocation = {
-  incomeCents: number;
-  spentCents: number;
-  savedCents: number;
-  unallocatedCents: number;
-};
-
-type TrendPoint = { periodStart: string; spentCents: number };
-
 export type Summary = {
   user: {
     firstName: string | null;
@@ -130,7 +105,7 @@ export type Summary = {
   health: BudgetHealth;
   daily: { date: string; spentCents: number }[];
   incomeAllocation: IncomeAllocation;
-  spendingTrend: { daily: TrendPoint[]; weekly: TrendPoint[]; monthly: TrendPoint[] };
+  spendingTrend: SpendingSeries;
   storedCategories: StoredCategory[];
   accounts: Account[];
   portfolioSnapshots: PortfolioSnapshot[];
@@ -311,14 +286,25 @@ function setStoredApiKey(key: string) {
 }
 
 const GROUPS: BudgetGroup[] = ["Needs", "Wants", "Savings"];
+const GROUP_ICONS: Record<BudgetGroup, string> = { Needs: "Home", Wants: "ShoppingBag", Savings: "Savings" };
+const TAB_CONTENT: Record<Tab, { title: string; kicker: string; description: string; icon: string }> = {
+  home: { title: "Add", kicker: "Quick entry", description: "Log an expense, income, or account transfer.", icon: "Add" },
+  transactions: { title: "History", kicker: "Transactions", description: "Search and review what moved this month.", icon: "History" },
+  budget: { title: "Budget", kicker: "Monthly plan", description: "Set spending and savings targets by group or category.", icon: "Budget" },
+  accounts: { title: "Accounts", kicker: "Balances and bills", description: "Track balances, statements, and monthly rules.", icon: "Wallet" },
+  graphs: { title: "Graphs", kicker: "Money overview", description: "See what you spent, saved and set aside.", icon: "Graphs" }
+};
+const TABS: Tab[] = ["home", "transactions", "budget", "accounts", "graphs"];
+const EMPTY_ALLOCATION: IncomeAllocation = { incomeCents: 0, spentCents: 0, savedCents: 0, unallocatedCents: 0 };
+const EMPTY_SERIES: SpendingSeries = { daily: [], weekly: [], monthly: [] };
 const GROUP_COLORS: Record<BudgetGroup, string> = {
-  Needs: "#60a5fa",
-  Wants: "#f472b6",
-  Savings: "#4ade80"
+  Needs: "#6b9ee9",
+  Wants: "#d67fa7",
+  Savings: "#55af90"
 };
 
 const CATEGORY_LOOK: Record<string, { group: BudgetGroup; color: string; icon: string }> = {
-  food: { group: "Needs", color: "#fb923c", icon: "ShoppingCart" },
+  food: { group: "Needs", color: "#fb923c", icon: "Utensils" },
   grocery: { group: "Needs", color: "#fb923c", icon: "ShoppingCart" },
   groceries: { group: "Needs", color: "#fb923c", icon: "ShoppingCart" },
   housing: { group: "Needs", color: "#60a5fa", icon: "Home" },
@@ -336,7 +322,7 @@ const CATEGORY_LOOK: Record<string, { group: BudgetGroup; color: string; icon: s
 
 const FALLBACK_COLORS = ["#60a5fa", "#fb923c", "#a78bfa", "#f472b6", "#34d399", "#fbbf24", "#38bdf8"];
 const CATEGORY_COLORS = ["#4ade80", "#f87171", "#60a5fa", "#fb923c", "#a78bfa", "#f472b6", "#34d399", "#fbbf24", "#e879f9", "#38bdf8"];
-const CATEGORY_ICONS = ["Wallet", "Home", "ShoppingCart", "Car", "Tv", "ShoppingBag", "Shield", "TrendingUp", "Briefcase", "Utensils", "Coffee", "Heart", "BookOpen", "Music", "Plane"];
+const CATEGORY_ICONS = ["Wallet", "Card", "Banknote", "Home", "ShoppingCart", "Car", "Tv", "ShoppingBag", "Shield", "TrendingUp", "Briefcase", "Utensils", "Coffee", "Heart", "BookOpen", "Music", "Plane"];
 const ACCOUNT_TYPES: AccountType[] = ["cash", "bank", "card", "investment", "loan", "other"];
 const RECURRING_TYPES: RecurringRuleType[] = ["subscription", "account_transfer", "investment_transfer", "loan_payment"];
 const THEME_TARGET_PREFIX = "theme:";
@@ -364,6 +350,8 @@ export default function Dashboard() {
   const [month, setMonth] = useState(() => new Date().toISOString().slice(0, 7));
   const [summary, setSummary] = useState<Summary | null>(null);
   const [activeTab, setActiveTab] = useState<Tab>("home");
+  const viewHeading = useRef<HTMLHeadingElement>(null);
+  const tabBefore = useRef(activeTab);
   const [modal, setModal] = useState<ModalState>({ type: "none" });
   const [balanceVisible, setBalanceVisible] = useState(true);
   const [error, setError] = useState("");
@@ -901,22 +889,31 @@ export default function Dashboard() {
     reload();
   }
 
-  const tabs: { id: Tab; label: string; icon: ReactNode }[] = [
-    { id: "home", label: "Add", icon: <Plus size={20} /> },
-    { id: "transactions", label: "History", icon: <List size={20} /> },
-    { id: "budget", label: "Budget", icon: <PieChart size={20} /> },
-    { id: "accounts", label: "Accounts", icon: <Wallet size={20} /> }
-  ];
+  useEffect(() => {
+    if (tabBefore.current === activeTab) return;
+    tabBefore.current = activeTab;
+    window.scrollTo(0, 0);
+    viewHeading.current?.focus({ preventScroll: true });
+  }, [activeTab]);
+
+  function shiftMonth(step: number) {
+    setMonth((current) => {
+      const date = new Date(`${current}-01T00:00:00Z`);
+      date.setUTCMonth(date.getUTCMonth() + step);
+      const year = date.getUTCFullYear();
+      return year >= 1 && year <= 9999 ? date.toISOString().slice(0, 7) : current;
+    });
+  }
+
+  const view = TAB_CONTENT[activeTab];
+  const currentSummary = summary?.month === month ? summary : null;
 
   if (authRequired) {
     return (
       <main className="mini-root">
-        <section className="phone-frame" aria-label="Unlock Telexpense">
+        <section className="phone-frame unlock-frame" aria-label="Unlock Telexpense">
           <header className="mini-header">
-            <div>
-              <p className="eyebrow">Telexpense</p>
-              <p className="header-date">Enter your API key to unlock</p>
-            </div>
+            <div className="dashboard-brand"><FinanceIcon name="Brand" /><div>telexpense<small>Enter your API key to unlock</small></div></div>
           </header>
           <div className="mini-content">
             <Card className="unlock-card">
@@ -943,35 +940,34 @@ export default function Dashboard() {
 
   return (
     <main className="mini-root">
-      <section className="phone-frame" aria-label="Telexpense dashboard" aria-hidden={modal.type !== "none" || undefined} inert={modal.type !== "none" || undefined}>
-        <header className="mini-header">
-          <div>
-            <p className="eyebrow">{headerTitle(activeTab, summary?.user)}</p>
-            {activeTab !== "home" ? <p className="header-date">{new Date(`${month}-01T00:00:00`).toLocaleDateString("en-US", { month: "long", year: "numeric" })}</p> : null}
-          </div>
-          <div className="header-controls">
-            <input className="mini-month" id="dashboard-month" name="month" type="month" value={month} aria-label="Month" onChange={(event) => setMonth(event.target.value || month)} />
-            <Button
-              type="button"
-              variant="icon"
-              aria-label="API key settings"
-              onClick={() => setModal({ type: "api-key" })}
-            >
-              <KeyRound size={18} />
-            </Button>
-          </div>
+      <section className="phone-frame dashboard-frame" aria-label="Telexpense dashboard" aria-hidden={modal.type !== "none" || undefined} inert={modal.type !== "none" || undefined}>
+        <header className="mini-header dashboard-topbar">
+          <div className="dashboard-brand mobile-brand"><FinanceIcon name="Brand" />telexpense</div>
+          <div className="dashboard-crumb">Workspace <ChevronRight size={13} aria-hidden="true" /> <strong>{view.title}</strong></div>
+          <Button variant="icon" aria-label="API key settings" onClick={() => setModal({ type: "api-key" })}><KeyRound size={17} /></Button>
         </header>
 
-        {error ? <div className="mini-error" role="alert">{friendlyError(error)} <Button variant="link" onClick={reload}>Retry</Button></div> : null}
-
-        <div className="mini-content" aria-busy={summaryRefreshing || undefined}>
+        <div className="mini-content dashboard-content" aria-busy={summaryRefreshing || undefined}>
+          <div className="dashboard-intro">
+            <div><p className="eyebrow">{view.kicker}</p><h1 ref={viewHeading} tabIndex={-1}>{view.title}</h1><p>{view.description}</p></div>
+            <div className="month-control">
+              <Button variant="icon" aria-label="Previous month" onClick={() => shiftMonth(-1)}><ChevronLeft size={17} /></Button>
+              <input className="mini-month" id="dashboard-month" name="month" type="month" value={month} aria-label="Month" onChange={(event) => setMonth(event.target.value || month)} />
+              <Button variant="icon" aria-label="Next month" onClick={() => shiftMonth(1)}><ChevronRight size={17} /></Button>
+            </div>
+          </div>
+          {error ? <div className="mini-error" role="alert">{friendlyError(error)} <Button variant="link" onClick={reload}>Retry</Button></div> : null}
+          <div className="dashboard-view" key={activeTab}>
           {summaryRefreshing ? <div className="refresh-status" role="status">Updating dashboard</div> : null}
           {!loading && summarySavedAt !== null ? <div className="refresh-status">Updated {new Date(summarySavedAt).toLocaleString()}</div> : null}
           {loading ? <DashboardSkeleton /> : null}
           {!loading && activeTab === "home" ? (
             <HomeView
               data={data}
-              summary={summary}
+              month={month}
+              summary={currentSummary}
+              onViewBudget={() => setActiveTab("budget")}
+              onViewGraphs={() => setActiveTab("graphs")}
               balanceVisible={balanceVisible}
               onToggleBalance={() => setBalanceVisible((value) => !value)}
               onViewAllTransactions={() => setActiveTab("transactions")}
@@ -983,6 +979,8 @@ export default function Dashboard() {
             <TransactionListView
               data={historyData}
               month={month}
+              allocation={currentSummary?.incomeAllocation}
+              onViewGraphs={() => setActiveTab("graphs")}
               onEdit={(tx) => setModal({ type: "edit-transaction", tx })}
               onDelete={deleteTransaction}
               onAdd={() => setModal({ type: "add-transaction" })}
@@ -1011,8 +1009,8 @@ export default function Dashboard() {
             <BudgetView
               data={data}
               month={month}
-              summary={summary}
-              onViewHistory={() => setActiveTab("transactions")}
+              summary={currentSummary}
+              onViewGraphs={() => setActiveTab("graphs")}
               onSetBudget={(categoryId, subcategoryId) => setModal({ type: "set-budget", categoryId, subcategoryId })}
               onAddCategory={() => setModal({ type: "add-category" })}
               onEditCategory={(categoryId) => setModal({ type: "edit-category", categoryId })}
@@ -1021,15 +1019,29 @@ export default function Dashboard() {
               onDeleteSubcategory={deleteSubcategory}
             />
           ) : null}
+          {!loading && activeTab === "graphs" ? (
+            <div className="graphs-view">
+              <IncomeAllocationCard key={month} allocation={currentSummary?.incomeAllocation ?? EMPTY_ALLOCATION} />
+              <BudgetSplitCard groups={GROUPS.map((group) => ({
+                label: group, icon: GROUP_ICONS[group], color: GROUP_COLORS[group],
+                cents: budgetForGroup(data.categories.filter((category) => !category.hidden), currentSummary, group)
+              }))} />
+              <SpendingTrend trend={currentSummary?.spendingTrend ?? EMPTY_SERIES} onViewHistory={() => setActiveTab("transactions")} />
+            </div>
+          ) : null}
+          </div>
         </div>
 
-        <nav className="bottom-tabs" aria-label="App sections">
-          {tabs.map((tab) => (
-            <Button key={tab.id} className={activeTab === tab.id ? "active" : ""} variant="ghost" aria-current={activeTab === tab.id ? "page" : undefined} onClick={() => setActiveTab(tab.id)}>
-              {tab.icon}
-              <span>{tab.label}</span>
+        <nav className="bottom-tabs dashboard-nav" aria-label="App sections">
+          <div className="dashboard-brand rail-brand"><FinanceIcon name="Brand" /><div>telexpense<small>Personal finance</small></div></div>
+          <p className="rail-label eyebrow">Workspace</p>
+          {TABS.map((tab) => (
+            <Button key={tab} className={activeTab === tab ? "active" : ""} variant="ghost" aria-current={activeTab === tab ? "page" : undefined} onClick={() => setActiveTab(tab)}>
+              <FinanceIcon name={TAB_CONTENT[tab].icon} />
+              <span>{TAB_CONTENT[tab].title}</span>
             </Button>
           ))}
+          <div className="rail-currency"><FinanceIcon name="Banknote" /><div>Singapore dollar<small>Display currency · SGD</small></div></div>
         </nav>
       </section>
 
@@ -1125,19 +1137,17 @@ function DashboardSkeleton() {
 }
 
 function HomeView({
-  data,
-  summary,
-  balanceVisible,
-  onToggleBalance,
-  onViewAllTransactions,
-  onSaveTransaction,
-  onRepeat
+  data, month, summary, balanceVisible, onToggleBalance, onViewAllTransactions,
+  onViewBudget, onViewGraphs, onSaveTransaction, onRepeat
 }: {
   data: AppData;
+  month: string;
   summary: Summary | null;
   balanceVisible: boolean;
   onToggleBalance: () => void;
   onViewAllTransactions: () => void;
+  onViewBudget: () => void;
+  onViewGraphs: () => void;
   onSaveTransaction: (tx: TransactionFormValues) => Promise<boolean>;
   onRepeat: (tx: Transaction) => void;
 }) {
@@ -1145,34 +1155,31 @@ function HomeView({
   const totalExpense = summary?.health.ordinarySpentCents ?? summary?.health.spentCents ?? fallbackSpent;
   const budgetProgress = summary?.health.progressCents ?? totalExpense + (summary?.health.savingsAllocatedCents ?? 0);
   const totalBudget = effectiveBudgetTotalWithThemes(data.categories.filter((category) => !category.hidden), summary);
-  const budgetLeft = totalBudget - budgetProgress;
+  const previousMonth = new Date(`${month}-01T00:00:00Z`);
+  previousMonth.setUTCMonth(previousMonth.getUTCMonth() - 1);
+  const previous = summary?.spendingTrend?.monthly.find((point) => point.periodStart === previousMonth.toISOString().slice(0, 7));
   const recent = data.transactions.slice(0, 5);
 
   return (
-    <div className="screen-stack capture-home">
-      <section className="spending-hero">
-        <p className="eyebrow">This month's spending</p>
-        <strong>{balanceVisible ? money(totalExpense) : "••••••"}</strong>
-        <span>{totalBudget ? `${money(Math.abs(budgetLeft))} ${budgetLeft < 0 ? "over your set budgets" : "left across your set budgets"}` : "Set a budget to track your spending"}</span>
-        <Button className="hero-visibility" variant="ghost" onClick={onToggleBalance} aria-label="Toggle spending visibility">
-          {balanceVisible ? <Eye size={16} /> : <EyeOff size={16} />}
-        </Button>
-      </section>
-
+    <div className="dashboard-columns capture-home">
       <QuickCapture data={data} summary={summary} onSave={onSaveTransaction} onViewHistory={onViewAllTransactions} />
-
-       <section>
-        <div className="section-line">
-          <h2>Repeat a recent entry</h2>
-           <Button className="link-button" variant="ghost" onClick={onViewAllTransactions}>
-             Past entries <ChevronRight size={13} />
-           </Button>
-         </div>
-         <div className="recent-strip">
-           {recent.length ? recent.map((tx) => <RepeatCard key={tx.id} tx={tx} data={data} onClick={() => onRepeat(tx)} />) : <EmptyState label="No transactions yet" />}
-        </div>
-      </section>
-
+      <aside className="dashboard-stack">
+        <MonthlySpendingCard
+          month={month} amount={totalExpense}
+          previous={previous ? { amount: previous.spentCents, label: monthLabel(previous.periodStart) } : undefined}
+          remaining={totalBudget ? totalBudget - budgetProgress : undefined}
+          visible={balanceVisible} onToggle={onToggleBalance} onBudget={onViewBudget} onGraphs={onViewGraphs}
+        />
+        <section className="dashboard-panel">
+          <div className="section-line">
+            <div className="panel-title"><FinanceIcon name="History" /><div><h2>Repeat a recent entry</h2><p>Pick an entry to prefill the form</p></div></div>
+            <Button className="link-button" variant="ghost" onClick={onViewAllTransactions}>Past entries</Button>
+          </div>
+          <div className="repeat-list">
+            {recent.length ? recent.map((tx) => <TransactionCard key={tx.id} tx={tx} data={data} onClick={() => onRepeat(tx)} />) : <EmptyState label="No transactions yet" />}
+          </div>
+        </section>
+      </aside>
     </div>
   );
 }
@@ -1234,16 +1241,20 @@ function QuickCapture({ data, summary, onSave, onViewHistory }: { data: AppData;
   }
 
   return <Card className="quick-capture">
-    <div className="section-line"><h1>Add {capitalize(type)}</h1><Button className="link-button" variant="ghost" onClick={onViewHistory}>Past entries</Button></div>
+    <div className="section-line"><div className="panel-title"><FinanceIcon name="Add" /><h2>New transaction</h2></div><Button className="link-button" variant="ghost" onClick={onViewHistory}>History</Button></div>
     <form className="capture-form" onSubmit={submit}>
-      <label className="capture-label"><span>Amount</span><small>SGD</small><Input id="quick-amount" name="amount" value={amount} inputMode="decimal" placeholder="0.00" aria-label="Amount" onChange={(event) => setAmount(event.target.value)} /></label>
       <ToggleGroup className="capture-type" type="single" value={type} onValueChange={(value) => { if (value) selectType(value as typeof type); }} aria-label="Transaction type">
-        {(["expense", "income", "transfer"] as const).map((item) => <ToggleGroupItem key={item} value={item} className={item === "expense" ? "danger" : undefined}>{capitalize(item)}</ToggleGroupItem>)}
+        {(["expense", "income", "transfer"] as const).map((item) => <ToggleGroupItem key={item} value={item}>{capitalize(item)}</ToggleGroupItem>)}
       </ToggleGroup>
+      <label className="capture-label"><span>Amount · SGD</span><span className="capture-amount-row"><b aria-hidden="true">S$</b><Input id="quick-amount" name="amount" value={amount} inputMode="decimal" placeholder="0.00" aria-label="Amount" onChange={(event) => setAmount(event.target.value)} /></span></label>
       {type !== "transfer" ? <>
-           <div className="quick-category-list" aria-label="Choose category">
-           {categories.map((item) => { const Icon = iconFor(item.icon); const itemRemaining = item.budget === undefined ? null : item.budget - spentForCategory(data, item.id); return <Button key={item.id} className={categoryId === item.id ? "selected" : ""} variant="ghost" onClick={() => { setCategoryId(item.id); setSubcategoryId(""); }} aria-pressed={categoryId === item.id}><Icon size={18} /><strong className="quick-picker-name">{item.name}</strong>{itemRemaining !== null ? <small>{money(Math.max(0, itemRemaining))} left</small> : null}</Button>; })}
-         </div>
+         <FinanceIconRail
+           label="Category" selected={categoryId} onSelect={(id) => { setCategoryId(id); setSubcategoryId(""); }}
+           choices={categories.map((item) => ({
+             id: item.id, label: item.name, icon: item.icon, color: item.color,
+             detail: item.budget === undefined ? undefined : `${money(Math.max(0, item.budget - spentForCategory(data, item.id)))} left`
+           }))}
+         />
          {category?.subcategories.length ? <div className="quick-subcategory-list" aria-label={`${category.name} subcategories`}>
           {category.subcategories.map((item) => <Button key={item.id} className={subcategoryId === item.id ? "selected" : ""} variant="ghost" onClick={() => setSubcategoryId(item.id)} aria-pressed={subcategoryId === item.id}><strong className="quick-picker-name">{item.name}</strong>{item.budget !== undefined ? <small>{money(Math.max(0, item.budget - spentForSubcategory(data, item.id)))} left</small> : null}</Button>)}
         </div> : null}
@@ -1264,6 +1275,8 @@ function QuickCapture({ data, summary, onSave, onViewHistory }: { data: AppData;
 function TransactionListView({
   data,
   month,
+  allocation,
+  onViewGraphs,
   onEdit,
   onDelete,
   onAdd,
@@ -1275,6 +1288,8 @@ function TransactionListView({
 }: {
   data: AppData;
   month: string;
+  allocation?: IncomeAllocation;
+  onViewGraphs: () => void;
   onEdit: (tx: Transaction) => void;
   onDelete: (tx: Transaction) => Promise<void>;
   onAdd: () => void;
@@ -1313,7 +1328,12 @@ function TransactionListView({
   const activeFilters = [typeFilter !== "all", categoryFilter !== "all"].filter(Boolean).length;
 
   return (
-    <div className="screen-stack full-height">
+    <div className="dashboard-columns history-view">
+      <section className="dashboard-panel dashboard-stack">
+        <div className="section-line">
+          <div className="panel-title"><FinanceIcon name="History" /><h2>Transactions</h2></div>
+          <Button className="primary-action compact-action" onClick={onAdd}><Plus size={16} /> Add Transaction</Button>
+        </div>
       <ToggleGroup className="history-filter" type="single" value={typeFilter} onValueChange={(value) => { if (value) setTypeFilter(value as typeof typeFilter); }} aria-label="Transaction type">
         {(["all", "expense", "income", "transfer"] as const).map((item) => <ToggleGroupItem key={item} value={item} className={item === "expense" ? "danger" : undefined}>{capitalize(item)}</ToggleGroupItem>)}
       </ToggleGroup>
@@ -1386,9 +1406,17 @@ function TransactionListView({
         }}
       />
 
-        <Button className="primary-action" onClick={onAdd}>
-          <Plus size={16} /> Add Transaction
-        </Button>
+      </section>
+      {allocation ? <aside className="dashboard-panel summary-panel history-totals">
+        <div className="panel-title"><FinanceIcon name="Allocation" /><div><h2>Monthly totals</h2><p>All transactions this month</p></div></div>
+        <div className="dashboard-values">
+          <ValueLine label="Income" value={money(allocation.incomeCents)} />
+          <ValueLine label="Ordinary spending" value={money(allocation.spentCents)} />
+          <ValueLine label="Saved / invested" value={money(allocation.savedCents)} />
+          <ValueLine label={allocation.unallocatedCents < 0 ? "Over-allocated" : "Unallocated"} value={money(Math.abs(allocation.unallocatedCents))} />
+        </div>
+        <Button className="link-button" variant="ghost" onClick={onViewGraphs}>View graphs</Button>
+      </aside> : null}
     </div>
   );
 }
@@ -1429,10 +1457,10 @@ function CardStatementDetail({ accountId, statements, error, onSaved }: { accoun
     });
   }
 
-  return <div style={{ gridColumn: "1 / -1" }}>
+  return <div className="card-statement-detail">
     {error ? <p role="alert">{error}</p> : statements === null ? <p role="status">Loading statements…</p> : next ? <p>Next unpaid statement: {money(next.remainingAmountCents)} · Due {next.dueDate}</p> : <p>No unpaid statement</p>}
     <Button type="button" variant="ghost" onClick={() => setOpen(!open)} aria-expanded={open}>{open ? "Cancel" : "Add statement snapshot"}</Button>
-    {open ? <form className="modal-form" onSubmit={submit}>
+    {open ? <BottomSheet title="Add statement snapshot" portal onClose={() => { if (!action.pending) setOpen(false); }}><form className="modal-form" onSubmit={submit}>
       <FieldLabel label="Closing date"><Input type="date" required value={closingDate} onChange={(event) => setClosingDate(event.target.value)} /></FieldLabel>
       <FieldLabel label="Due date"><Input type="date" required value={dueDate} onChange={(event) => setDueDate(event.target.value)} /></FieldLabel>
       <FieldLabel label="Original statement amount"><Input inputMode="decimal" required value={original} onChange={(event) => setOriginal(event.target.value)} /></FieldLabel>
@@ -1440,8 +1468,8 @@ function CardStatementDetail({ accountId, statements, error, onSaved }: { accoun
       <p>The remaining amount is authoritative. The already-paid portion is not attributed to tracked payments or credit; editing those payments later will not restore it.</p>
       <label><input type="checkbox" checked={replaceLegacy} onChange={(event) => setReplaceLegacy(event.target.checked)} /> Re-enter a legacy statement using its current remaining amount</label>
       {formError ? <p role="alert">{formError}</p> : null}
-      <PendingButton type="submit" pending={action.pending} pendingLabel="Saving…">Save statement</PendingButton>
-    </form> : null}
+      <PendingButton className="primary-action" type="submit" pending={action.pending} pendingLabel="Saving…">Save statement</PendingButton>
+    </form></BottomSheet> : null}
   </div>;
 }
 
@@ -1497,24 +1525,18 @@ function AccountsView({
     return () => { ignore = true; };
   }, [statementRefresh, accountTypes, summaryRevision]);
 
+  const assets = netWorthWithPortfolioValues(accounts.filter((account) => !isDebtAccount(account)), snapshots);
   return (
-    <div className="screen-stack">
-       <section className="net-worth-card">
-         <p>Net worth</p>
-        <div className="account-total-list">
-          <strong>{money(netWorthTotal)}</strong>
+    <div className="dashboard-columns accounts-view">
+      <section className="dashboard-panel dashboard-stack">
+        <div className="section-line">
+          <div className="panel-title"><FinanceIcon name="Wallet" /><div><h2>Your accounts</h2><p>Balances as of the selected month</p></div></div>
+          <Button className="primary-action compact-action" onClick={onAddAccount}><Plus size={16} /> Add Account</Button>
         </div>
-      </section>
-
-       <section className="account-list">
+       <div className="account-list">
         {accounts.length ? accounts.map((account) => (
           <article key={account.accountKey} className="account-card">
-            <div className="account-icon" style={{ color: account.color, backgroundColor: `${account.color}22` }}>
-              {(() => {
-                const Icon = iconFor(account.icon);
-                return <Icon size={18} />;
-              })()}
-            </div>
+            <FinanceIcon name={account.icon} color={account.color} />
             <div className="account-copy">
               <strong>{account.name}</strong>
               <span>{account.institution || accountTypeLabel(account.accountType)} · {accountTypeLabel(account.accountType)}</span>
@@ -1540,15 +1562,21 @@ function AccountsView({
             })()} onSaved={() => setStatementRefresh((value) => value + 1)} /> : null}
           </article>
         )) : <EmptyState label="No accounts yet" />}
+       </div>
       </section>
 
-      <Button className="primary-action" onClick={onAddAccount}>
-        <Plus size={16} /> Add Account
-      </Button>
-
-      <section>
+      <aside className="dashboard-stack">
+      <section className="dashboard-panel summary-panel net-worth-card">
+        <div className="panel-title"><FinanceIcon name="Graphs" /><div><h2>Net worth</h2><p>Assets minus outstanding balances</p></div></div>
+        <strong className="dashboard-amount">{netWorthTotal < 0 ? "−S$" : "S$"}{money(Math.abs(netWorthTotal))}</strong>
+        <div className="account-summary">
+          <div><small>Assets</small><strong>{money(assets)}</strong></div>
+          <div><small>Liabilities</small><strong>{money(assets - netWorthTotal)}</strong></div>
+        </div>
+      </section>
+      <section className="dashboard-panel dashboard-stack">
         <div className="section-line">
-          <p className="eyebrow">Monthly Rules</p>
+          <div className="panel-title"><FinanceIcon name="Repeat" /><div><h2>Monthly Rules</h2><p>Scheduled entries and transfers</p></div></div>
           <Button className="link-button" variant="ghost" onClick={onAddRecurringRule}>
             <Plus size={13} /> Add
           </Button>
@@ -1556,9 +1584,7 @@ function AccountsView({
         <div className="row-stack">
           {recurringRules.length ? recurringRules.map((rule) => (
             <article key={rule.id} className="recurring-card">
-              <div className="account-icon">
-                <Repeat size={17} />
-              </div>
+              <FinanceIcon name="Repeat" />
               <div className="account-copy">
                 <strong>{rule.name}</strong>
                 <span>{recurringRuleDetail(rule, accounts)}</span>
@@ -1579,6 +1605,7 @@ function AccountsView({
           )) : <EmptyState label="No monthly rules yet" />}
         </div>
       </section>
+      </aside>
     </div>
   );
 }
@@ -1612,7 +1639,7 @@ function BudgetView({
   data,
   month,
   summary,
-  onViewHistory,
+  onViewGraphs,
   onSetBudget,
   onAddCategory,
   onEditCategory,
@@ -1623,7 +1650,7 @@ function BudgetView({
   data: AppData;
   month: string;
   summary: Summary | null;
-  onViewHistory: () => void;
+  onViewGraphs: () => void;
   onSetBudget: (categoryId: string, subcategoryId?: string) => void;
   onAddCategory: () => void;
   onEditCategory: (categoryId: string) => void;
@@ -1646,16 +1673,7 @@ function BudgetView({
   const budgetProgress = summary?.health.progressCents ?? ordinarySpent + savingsAllocated;
   const budgetLeft = totalBudget - budgetProgress;
   const progressByGroup = budgetProgressByGroup(activeCategories, data, summary);
-  const budgetByGroup = GROUPS.reduce((totals, group) => {
-    const categories = activeCategories.filter((category) => category.group === group);
-    totals[group] = themeBudget(summary, group) ?? effectiveBudgetTotal(categories);
-    return totals;
-  }, { Needs: 0, Wants: 0, Savings: 0 } as Record<BudgetGroup, number>);
-  const budgetChartBackground = pieGradient(
-    GROUPS.map((group) => ({ value: budgetByGroup[group], color: GROUP_COLORS[group] })),
-    totalBudget,
-    "#43504a"
-  );
+  const budgetByGroup = Object.fromEntries(GROUPS.map((group) => [group, budgetForGroup(activeCategories, summary, group)])) as Record<BudgetGroup, number>;
   const hasBudgetTargets = GROUPS.some((group) => themeBudget(summary, group) !== undefined)
     || activeCategories.some((category) => category.budget !== undefined || category.subcategories.some((subcategory) => subcategory.budget !== undefined));
   const toggleCategory = (categoryId: string) => {
@@ -1669,60 +1687,38 @@ function BudgetView({
 
   return (
     <div className="screen-stack">
-      <section className="budget-command-center budget-chart-card" aria-labelledby="budget-command-center-title">
-        <div className="budget-score-panel">
-          <div
-            className="budget-score-ring"
-            style={{ background: budgetChartBackground }}
-            role="img"
-            aria-label={`Budget split: ${GROUPS.map((group) => `${group} ${money(budgetByGroup[group])}`).join(", ")}`}
-          >
-            <div className="budget-score-ring-center">
-              <strong>{totalBudget ? money(totalBudget) : "—"}</strong>
-              <span>total budget</span>
-            </div>
-          </div>
-          <div className="budget-score-copy">
-            <p className="budget-score-period">{monthLabel(month)} budget</p>
-            <h1 id="budget-command-center-title">{totalBudget ? budgetLeft < 0 ? `${money(Math.abs(budgetLeft))} over budget` : `${money(budgetLeft)} available` : "Set a budget"}</h1>
-            <small>{totalBudget ? `${money(budgetProgress)} of ${money(totalBudget)} used or allocated` : "Add a budget target to start tracking this month"}</small>
-            {summary ? <small>{summary.health.daysLeft} days remaining</small> : null}
-          </div>
+      <section className="dashboard-panel summary-panel budget-overview" aria-labelledby="budget-command-center-title">
+        <div className="section-line">
+          <div className="panel-title"><FinanceIcon name="Budget" /><div><h2 id="budget-command-center-title">Monthly budget</h2><p>Spending and savings count toward the plan</p></div></div>
+          <Button className="link-button" variant="ghost" onClick={onViewGraphs}>View graphs</Button>
         </div>
-        <div className="budget-chart-legend" role="list" aria-label="Budget split by group">
-          {GROUPS.map((group) => {
-            const groupBudget = budgetByGroup[group];
-            const groupPct = totalBudget ? Math.round((groupBudget / totalBudget) * 100) : 0;
-            return (
-              <div key={group} className="budget-chart-legend-row" role="listitem">
-                <span><i style={{ backgroundColor: GROUP_COLORS[group] }} />{group}</span>
-                <strong>{money(groupBudget)}</strong>
-                <small>{groupPct}%</small>
-              </div>
-            );
-          })}
-        </div>
-        <div className="budget-stat-grid">
-          <div className="budget-stat"><small>Set budget</small><strong>{money(totalBudget)}</strong></div>
-          <div className="budget-stat"><small>Ordinary spend</small><strong>{money(ordinarySpent)}</strong></div>
-          <div className="budget-stat"><small>Saved / invested</small><strong>{money(savingsAllocated)}</strong></div>
+        <div className="budget-overview-body">
+          <div>
+            <p className="eyebrow">{totalBudget ? budgetLeft < 0 ? "Over the plan" : "Available in the plan" : `${monthLabel(month)} budget`}</p>
+            <strong className="dashboard-amount">{totalBudget ? `S$${money(Math.abs(budgetLeft))}` : "Set a budget"}</strong>
+            {totalBudget ? <Progress value={totalBudget ? budgetProgress / totalBudget * 100 : 0} color={budgetLeft < 0 ? "#cd5b7d" : "#8a62d7"} label="Total budget used" /> : null}
+            <p className="helper-copy">{totalBudget ? `${money(budgetProgress)} of ${money(totalBudget)} used or allocated` : "Add a budget target to start tracking this month"}</p>
+            {summary ? <p className="helper-copy">{summary.health.daysLeft} days remaining</p> : null}
+          </div>
+          <div className="dashboard-values">
+            <ValueLine label="Budget targets" value={money(totalBudget)} />
+            <ValueLine label="Ordinary spending" value={money(ordinarySpent)} />
+            <ValueLine label="Saved / invested" value={money(savingsAllocated)} />
+          </div>
         </div>
       </section>
-
-      <IncomeAllocationCard allocation={summary?.incomeAllocation || { incomeCents: 0, spentCents: 0, savedCents: 0, unallocatedCents: 0 }} />
-
-      {summary?.spendingTrend.daily.length ? <SpendingTrend trend={summary.spendingTrend} onViewHistory={onViewHistory} /> : null}
 
       {subcategoryFeedback ? <p role="status">{subcategoryFeedback}</p> : null}
       <section className="mini-card budget-breakdown-card" aria-label="Budget breakdown">
         <div className="section-line budget-breakdown-heading">
           <div>
-            <p className="eyebrow">Budget breakdown</p>
+            <h2>Budget breakdown</h2>
           </div>
           <button className="inline-add" type="button" onClick={onAddCategory}>
             <Plus size={14} /> Add Category
           </button>
         </div>
+        <div className="budget-columns">
         {GROUPS.map((group) => {
           const categories = activeCategories.filter((category) => category.group === group);
           const groupBudget = budgetByGroup[group];
@@ -1732,12 +1728,10 @@ function BudgetView({
           return (
             <div key={group} className="budget-group-section">
               <div className="group-head">
-                <div className="group-icon" style={{ color: GROUP_COLORS[group], backgroundColor: `${GROUP_COLORS[group]}22` }}>
-                  {group === "Needs" ? <Home size={16} /> : group === "Wants" ? <ShoppingBag size={16} /> : <Wallet size={16} />}
-                </div>
+                <FinanceIcon name={GROUP_ICONS[group]} />
                 <div>
                   <strong>{group}</strong>
-                  <Progress label={`${group} budget ${groupPctRaw}% used`} value={groupPct} color={groupPctRaw > 90 ? "#f87171" : GROUP_COLORS[group]} />
+                  <Progress label={`${group} budget ${groupPctRaw}% used`} value={groupPct} color={group !== "Savings" && groupPctRaw > 100 ? "#cd5b7d" : GROUP_COLORS[group]} />
                 </div>
                 <span>{groupBudget ? `${money(groupActivity)} / ${money(groupBudget)} · ${groupPctRaw}%` : money(groupActivity)}</span>
                 <Button className="tiny-icon" variant="icon" onClick={() => onSetBudget(themeTarget(group))} aria-label={`Set ${group} budget`}>
@@ -1836,6 +1830,7 @@ function BudgetView({
             </div>
           );
         })}
+        </div>
       </section>
 
       {!hasBudgetTargets ? <EmptyState label="No budgets set for this month yet." /> : null}
@@ -1959,18 +1954,7 @@ function CategoryModal({
             ))}
           </div>
         </FieldLabel>
-        <FieldLabel label="Icon">
-          <div className="choice-grid icon-grid">
-            {CATEGORY_ICONS.map((item) => {
-              const Icon = iconFor(item);
-              return (
-              <Button key={item} className={icon === item ? "selected" : ""} variant="icon" aria-label={`Use ${iconLabel(item)} icon`} aria-pressed={icon === item} onClick={() => setIcon(item)}>
-                <Icon size={18} />
-              </Button>
-              );
-            })}
-          </div>
-        </FieldLabel>
+        <FinanceIconRail label="Icon" selected={icon} onSelect={setIcon} choices={CATEGORY_ICONS.map((item) => ({ id: item, icon: item, label: iconLabel(item) }))} />
         {error ? <p className="form-error">{error}</p> : null}
         <PendingButton className="primary-action" type="submit" pending={saveAction.pending} pendingLabel="Saving…">
           {category ? "Save Category" : "Add Category"}
@@ -2101,18 +2085,7 @@ function AccountModal({
             ))}
           </div>
         </FieldLabel>
-        <FieldLabel label="Icon">
-          <div className="choice-grid icon-grid">
-            {CATEGORY_ICONS.map((item) => {
-              const Icon = iconFor(item);
-              return (
-              <Button key={item} className={icon === item ? "selected" : ""} variant="icon" aria-label={`Use ${iconLabel(item)} icon`} aria-pressed={icon === item} onClick={() => setIcon(item)}>
-                <Icon size={18} />
-              </Button>
-              );
-            })}
-          </div>
-        </FieldLabel>
+        <FinanceIconRail label="Icon" selected={icon} onSelect={setIcon} choices={CATEGORY_ICONS.map((item) => ({ id: item, icon: item, label: iconLabel(item) }))} />
         {error ? <p className="form-error">{error}</p> : null}
         <PendingButton className="primary-action" type="submit" pending={saveAction.pending} pendingLabel="Saving…">
           {account ? "Save Account" : "Add Account"}
@@ -2398,11 +2371,12 @@ function TransactionModal({
         </FieldLabel>
         {type !== "transfer" ? (
           <>
-            <FieldLabel label="Category">
-              <select value={categoryId} onChange={(event) => { setCategoryId(event.target.value); setSubcategoryId(""); }}>
-                {data.categories.filter((category) => !category.hidden).map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
-              </select>
-            </FieldLabel>
+            <FinanceIconRail
+              label="Category" selected={categoryId} onSelect={(id) => { setCategoryId(id); setSubcategoryId(""); }}
+              choices={data.categories.filter((category) => !category.hidden).map((category) => ({
+                id: category.id, label: category.name, icon: category.icon, color: category.color
+              }))}
+            />
             <FieldLabel label="Sub-category">
               <select value={subcategoryId} onChange={(event) => setSubcategoryId(event.target.value)}>
                 <option value="">None</option>
@@ -2511,13 +2485,12 @@ function BudgetModal({
   );
 }
 
-export function BottomSheet({ title, children, onClose }: { title: string; children: ReactNode; onClose: () => void }) {
+export function BottomSheet({ title, children, onClose, portal }: { title: string; children: ReactNode; onClose: () => void; portal?: boolean }) {
   const titleId = useId();
 
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DialogContent labelledBy={titleId}>
-        <div className="sheet-handle" aria-hidden="true" />
+      <DialogContent labelledBy={titleId} portal={portal}>
         <header>
           <DialogTitle id={titleId}>{title}</DialogTitle>
           <DialogClose asChild>
@@ -2532,16 +2505,6 @@ export function BottomSheet({ title, children, onClose }: { title: string; child
   );
 }
 
-function Metric({ icon, label, value, positive = false, masked = false }: { icon: ReactNode; label: string; value: string; positive?: boolean; masked?: boolean }) {
-  return (
-    <div className="metric-tile">
-      <div className={positive ? "metric-icon positive" : "metric-icon"}>{icon}</div>
-      <span>{label}</span>
-      <strong className={positive ? "positive-text" : "danger-text"}>{masked ? "••••••" : value}</strong>
-    </div>
-  );
-}
-
 function TransactionCard({ tx, data, actions, onClick }: { tx: Transaction; data: AppData; actions?: ReactNode; onClick?: () => void }) {
   const category = data.categories.find((item) => item.id === tx.categoryId);
   const sub = category?.subcategories.find((item) => item.id === tx.subcategoryId);
@@ -2553,14 +2516,14 @@ function TransactionCard({ tx, data, actions, onClick }: { tx: Transaction; data
     ? [fromAccount?.name, toAccount?.name].filter(Boolean).join(" → ")
     : [category?.name || tx.categoryId, sub?.name, fromAccount?.name].filter(Boolean).join(" › ");
   const content = <>
-      <CategoryIcon category={category} />
+      {tx.kind === "transfer" ? <FinanceIcon name="Transfer" /> : <CategoryIcon category={category} />}
       <div className="transaction-body">
         <strong>{tx.description}</strong>
         <span>{detail} · {formatDate(tx.date)}</span>
       </div>
       <div className="transaction-amount">
-        <strong className={isPositive ? "positive-text" : "danger-text"}>{isPositive ? "+" : "-"}{money(tx.amount)}</strong>
-        <span className={isPositive ? "positive-text" : "danger-text"}>
+        <strong className={tx.kind === "transfer" ? "" : isPositive ? "positive-text" : "danger-text"}>{tx.kind === "transfer" ? "" : isPositive ? "+" : "-"}{money(tx.amount)}</strong>
+        <span className={tx.kind === "transfer" ? "" : isPositive ? "positive-text" : "danger-text"}>
           {isPositive ? <ArrowUpRight size={11} /> : <ArrowDownLeft size={11} />}
           {label}
         </span>
@@ -2570,83 +2533,7 @@ function TransactionCard({ tx, data, actions, onClick }: { tx: Transaction; data
   return onClick ? <button className="transaction-card transaction-repeat" type="button" onClick={onClick} aria-label={`Repeat ${tx.description}`}>{content}</button> : <article className="transaction-card">{content}</article>;
 }
 
-function RepeatCard({ tx, data, onClick }: { tx: Transaction; data: AppData; onClick: () => void }) {
-  const category = data.categories.find((item) => item.id === tx.categoryId);
-  return <Button className="repeat-card" variant="ghost" onClick={onClick} aria-label={`Repeat ${tx.description}`}><strong>{tx.description}</strong><small>{[category?.name, money(tx.amount)].filter(Boolean).join(" · ")}</small></Button>;
-}
 
-function IncomeAllocationCard({ allocation }: { allocation: IncomeAllocation }) {
-  const positiveIncome = Math.max(0, allocation.incomeCents);
-  const unallocatedCents = Math.max(0, allocation.unallocatedCents);
-  const overallocatedCents = Math.max(0, -allocation.unallocatedCents);
-  const chartBackground = pieGradient([
-    { value: allocation.spentCents, color: "#60a5fa" },
-    { value: allocation.savedCents, color: "#4ade80" },
-    { value: unallocatedCents, color: "#d9e4dc" }
-  ], positiveIncome, "#d9e4dc");
-  const chartLabel = positiveIncome
-    ? `Income allocation: ${money(allocation.spentCents)} spent, ${money(allocation.savedCents)} saved, ${money(unallocatedCents)} unallocated`
-    : "No income recorded for this month";
-  return <section className="allocation-card" aria-labelledby="income-allocation-title">
-    <div className="section-line">
-      <div>
-        <p className="eyebrow">Money in / money out</p>
-        <h2 id="income-allocation-title">Income allocation</h2>
-      </div>
-      <span className="allocation-total">{money(positiveIncome)} income</span>
-      </div>
-      <div className="allocation-layout">
-        <div className="allocation-ring" style={{ background: chartBackground }} role="img" aria-label={chartLabel}>
-        <strong>{money(positiveIncome)}</strong>
-        </div>
-      <div className="allocation-legend" role="list" aria-label="Income allocation details">
-        <div className="allocation-legend-row" role="listitem"><span><i className="allocation-dot" style={{ backgroundColor: "#60a5fa" }} />Spent</span><strong>{money(allocation.spentCents)}</strong></div>
-        <div className="allocation-legend-row" role="listitem"><span><i className="allocation-dot" style={{ backgroundColor: "#4ade80" }} />Saved / invested</span><strong>{money(allocation.savedCents)}</strong></div>
-        <div className="allocation-legend-row" role="listitem"><span><i className="allocation-dot" style={{ backgroundColor: overallocatedCents ? "#f87171" : "#d9e4dc" }} />{overallocatedCents ? "Over-allocated" : "Unallocated"}</span><strong>{money(overallocatedCents || unallocatedCents)}</strong></div>
-      </div>
-    </div>
-    {positiveIncome === 0 && allocation.spentCents + allocation.savedCents > 0 ? <p className="income-summary-note">Record income to compare spending and savings.</p> : null}
-  </section>;
-}
-
-function SpendingTrend({ trend, onViewHistory }: { trend: Summary["spendingTrend"]; onViewHistory: () => void }) {
-  const [period, setPeriod] = useState<keyof Summary["spendingTrend"]>("daily");
-  const pointsForPeriod = trend[period];
-  const total = pointsForPeriod.reduce((sum, item) => sum + item.spentCents, 0);
-  const average = pointsForPeriod.length ? total / pointsForPeriod.length : 0;
-  const maximum = Math.max(...pointsForPeriod.map((item) => item.spentCents), 1);
-  const points = pointsForPeriod.map((item, index) => {
-    const x = pointsForPeriod.length === 1 ? 160 : (index / (pointsForPeriod.length - 1)) * 320;
-    const y = 126 - (item.spentCents / maximum) * 110;
-    return `${x.toFixed(1)},${y.toFixed(1)}`;
-  }).join(" ");
-  const areaPoints = points ? `0,126 ${points} 320,126` : "";
-  const firstDay = pointsForPeriod[0];
-  const lastDay = pointsForPeriod.at(-1);
-  const labels = firstDay && lastDay && firstDay.periodStart !== lastDay.periodStart ? [firstDay, lastDay] : firstDay ? [firstDay] : [];
-  const periodLabel = trendPeriodLabel(period);
-  const chartTitle = `${capitalize(periodLabel)} spending trend, ${money(total)} total and ${money(Math.round(average))} average per ${periodLabel}`;
-  return <section className="trend-card">
-    <div className="section-line"><div><p className="eyebrow">Ordinary spending trend</p><strong>{money(Math.round(average))}</strong><small>Average per {periodLabel}</small></div><Button className="link-button" variant="ghost" onClick={onViewHistory}>View history</Button></div>
-    <ToggleGroup className="trend-toggle" type="single" value={period} onValueChange={(value) => { if (value) setPeriod(value as typeof period); }} aria-label="Spending trend period"><ToggleGroupItem value="daily">Daily</ToggleGroupItem><ToggleGroupItem value="weekly">Weekly</ToggleGroupItem><ToggleGroupItem value="monthly">Monthly</ToggleGroupItem></ToggleGroup>
-    <svg className="trend-chart" viewBox="0 0 320 142" preserveAspectRatio="none" role="img" aria-labelledby="trend-chart-title trend-chart-description">
-      <title id="trend-chart-title">{chartTitle}</title>
-      <desc id="trend-chart-description">Ordinary spending over the selected {periodLabel} periods. Open History for individual transactions.</desc>
-      <line className="trend-grid" x1="0" y1="25" x2="320" y2="25" /><line className="trend-grid" x1="0" y1="70" x2="320" y2="70" /><line className="trend-grid" x1="0" y1="115" x2="320" y2="115" />
-      {areaPoints ? <polygon className="trend-area" points={areaPoints} /> : null}
-      {points ? <polyline className="trend-line" points={points} /> : null}
-      {firstDay ? <circle className="trend-point" cx={pointsForPeriod.length === 1 ? 160 : 0} cy={126 - (firstDay.spentCents / maximum) * 110} r="3" /> : null}
-      {lastDay && lastDay !== firstDay ? <circle className="trend-point" cx="320" cy={126 - (lastDay.spentCents / maximum) * 110} r="3" /> : null}
-    </svg>
-    {pointsForPeriod.length ? <div className="trend-labels">{labels.map((item) => <span key={item.periodStart}>{period === "monthly" ? item.periodStart : formatShortDate(item.periodStart)}</span>)}</div> : <p className="helper-copy">No ordinary spending recorded for this period.</p>}
-  </section>;
-}
-
-function trendPeriodLabel(period: keyof Summary["spendingTrend"]) {
-  if (period === "weekly") return "week";
-  if (period === "monthly") return "month";
-  return "day";
-}
 
 function RowActions({
   tx,
@@ -2666,12 +2553,7 @@ function RowActions({
 }
 
 function CategoryIcon({ category }: { category?: Category }) {
-  const Icon = iconFor(category?.icon);
-  return (
-    <div className="category-icon" style={{ color: category?.color || "#888", backgroundColor: `${category?.color || "#888"}22` }}>
-      <Icon size={18} />
-    </div>
-  );
+  return <FinanceIcon name={category?.icon} color={category?.color} />;
 }
 
 function FieldLabel({ label, children }: { label: string; children: ReactNode }) {
@@ -2697,7 +2579,7 @@ function Progress({ value, color, thin = false, label }: { value: number; color:
 }
 
 function EmptyState({ label }: { label: string }) {
-  return <div className="empty-state"><Banknote size={28} /><span>{label}</span></div>;
+  return <div className="empty-state"><FinanceIcon name="Banknote" /><span>{label}</span></div>;
 }
 
 function buildAppData(summary: Summary | null, history?: RecentTransaction[]): AppData {
@@ -2809,26 +2691,12 @@ function effectiveBudgetTotal(categories: Category[]) {
   }, 0);
 }
 
-function effectiveBudgetTotalWithThemes(categories: Category[], summary: Summary | null) {
-  return GROUPS.reduce((sum, group) => {
-    const groupBudget = themeBudget(summary, group);
-    if (groupBudget !== undefined) return sum + groupBudget;
-    return sum + effectiveBudgetTotal(categories.filter((category) => category.group === group));
-  }, 0);
+function budgetForGroup(categories: Category[], summary: Summary | null, group: BudgetGroup) {
+  return themeBudget(summary, group) ?? effectiveBudgetTotal(categories.filter((category) => category.group === group));
 }
 
-function pieGradient(entries: { value: number; color: string }[], total: number, emptyColor: string) {
-  if (total <= 0) return emptyColor;
-  let offset = 0;
-  const stops = entries.flatMap(({ value, color }) => {
-    const visibleValue = Math.min(Math.max(0, value), Math.max(0, total - offset));
-    if (visibleValue <= 0) return [];
-    const start = offset / total * 100;
-    offset += visibleValue;
-    return [`${color} ${start}% ${offset / total * 100}%`];
-  });
-  if (offset < total) stops.push(`${emptyColor} ${offset / total * 100}% 100%`);
-  return `conic-gradient(${stops.join(", ")})`;
+function effectiveBudgetTotalWithThemes(categories: Category[], summary: Summary | null) {
+  return GROUPS.reduce((sum, group) => sum + budgetForGroup(categories, summary, group), 0);
 }
 
 function budgetProgressByGroup(categories: Category[], data: AppData, summary: Summary | null): Record<BudgetGroup, number> {
@@ -2976,26 +2844,7 @@ function capitalize(value: string) {
   return value[0].toUpperCase() + value.slice(1);
 }
 
-function iconFor(name?: string) {
-  const icons: Record<string, typeof Wallet> = {
-    BookOpen,
-    Coffee,
-    Home,
-    Heart,
-    ShoppingCart,
-    Car,
-    Tv,
-    ShoppingBag,
-    Shield,
-    TrendingUp,
-    Briefcase,
-    Music,
-    Plane,
-    Utensils,
-    Wallet
-  };
-  return icons[name || "Wallet"] || Wallet;
-}
+
 
 function iconLabel(name: string) {
   return name.replace(/([a-z])([A-Z])/g, "$1 $2");
@@ -3021,13 +2870,7 @@ function recurringTypeLabel(type: RecurringRuleType) {
   return "Loan";
 }
 
-function headerTitle(tab: Tab, user?: Summary["user"]) {
-  if (tab === "transactions") return "All Transactions";
-  if (tab === "accounts") return "Accounts";
-  if (tab === "budget") return "Monthly Budget";
-  const name = user?.firstName || user?.username || "there";
-  return `Hello, ${name}`;
-}
+
 
 function friendlyError(error: string) {
   return error;

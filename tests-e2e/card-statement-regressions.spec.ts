@@ -129,13 +129,14 @@ for (const delayOldResponse of [false, true]) {
         // A saved snapshot initiates a real statement refresh, which we hold
         // until after the later summary-triggered refresh has completed.
         await cardView.getByRole("button", { name: "Add statement snapshot" }).click();
-        await expect(cardView).toContainText("The already-paid portion is not attributed to tracked payments or credit");
-        await cardView.getByLabel("Closing date").fill("2024-02-29");
-        await cardView.getByLabel("Due date").fill("2024-03-20");
-        await cardView.getByLabel("Original statement amount").fill("10");
-        await cardView.getByLabel("Remaining amount", { exact: true }).fill("10");
+        const dialog = page.getByRole("dialog", { name: "Add statement snapshot" });
+        await expect(dialog).toContainText("The already-paid portion is not attributed to tracked payments or credit");
+        await dialog.getByLabel("Closing date").fill("2024-02-29");
+        await dialog.getByLabel("Due date").fill("2024-03-20");
+        await dialog.getByLabel("Original statement amount").fill("10");
+        await dialog.getByLabel("Remaining amount", { exact: true }).fill("10");
         holdNextStatement = true;
-        await cardView.getByRole("button", { name: "Save statement" }).click();
+        await dialog.getByRole("button", { name: "Save statement" }).click();
         await oldResponseReady;
       }
       await page.route("**/api/summary?*", async (route) => {

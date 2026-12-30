@@ -1,5 +1,5 @@
 const CACHE_NAME = "telexpense-static-v1";
-const STATIC_ASSETS = ["/icon.svg", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png"];
+const STATIC_ASSETS = ["/icon.svg", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png", "/finance-icons-v1.svg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

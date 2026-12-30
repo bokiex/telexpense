@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { ServiceWorkerRegistrar } from "@/components/ServiceWorkerRegistrar";
 import "./globals.css";
+import "./dashboard.css";
 
 export const metadata: Metadata = {
   title: "Telexpense",
@@ -23,7 +24,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#167a50"
+  themeColor: "#f6f3fb"
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

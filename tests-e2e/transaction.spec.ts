@@ -42,7 +42,7 @@ test("budget progress reflects classified spending after reload", async ({ page 
   dialog = page.getByRole("dialog", { name: "Add Transaction" });
   await dialog.getByLabel("Amount", { exact: true }).fill("25.00");
   await dialog.getByLabel("Description", { exact: true }).fill("Synthetic budget lunch");
-  await dialog.getByRole("combobox", { name: "Category", exact: true }).selectOption({ label: "Synthetic Budget Food" });
+  await dialog.getByRole("group", { name: "Category choices" }).getByRole("button", { name: "Synthetic Budget Food", exact: true }).click();
   await dialog.getByRole("combobox", { name: "Account", exact: true }).selectOption({ label: "Synthetic Budget Wallet" });
   await dialog.getByRole("button", { name: "Add Transaction" }).click();
   await expect(dialog).toBeHidden();
@@ -89,7 +89,7 @@ test("a classified transaction survives creation and editing, then deletion", as
   dialog = page.getByRole("dialog", { name: "Add Transaction" });
   await dialog.getByLabel("Amount", { exact: true }).fill("12.34");
   await dialog.getByLabel("Description", { exact: true }).fill("Synthetic original lunch");
-  await dialog.getByRole("combobox", { name: "Category", exact: true }).selectOption({ label: "Synthetic Food" });
+  await dialog.getByRole("group", { name: "Category choices" }).getByRole("button", { name: "Synthetic Food", exact: true }).click();
   await dialog.getByRole("combobox", { name: "Sub-category", exact: true }).selectOption({ label: "Synthetic Lunch" });
   await dialog.getByRole("combobox", { name: "Account", exact: true }).selectOption({ label: "Synthetic Wallet" });
 
