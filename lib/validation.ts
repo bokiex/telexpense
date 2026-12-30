@@ -13,6 +13,11 @@ export function isValidDate(value: string) {
     && parsed.getUTCDate() === day;
 }
 
+export function budgetAmountError(amountCents: number) {
+  return Number.isInteger(amountCents) && amountCents >= 0 && amountCents <= 2_147_483_647
+    ? null : "Budget amount is not valid.";
+}
+
 export function transactionAmountError(kind: ParsedTransaction["kind"], amountCents: number) {
   if (!Number.isSafeInteger(amountCents) || amountCents === 0) return "Amount must be a non-zero integer number of cents.";
   if (kind === "income" && amountCents < 0) return "Income amount must be positive.";

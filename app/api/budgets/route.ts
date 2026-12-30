@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { apiErrorResponse, authenticateRequest } from "@/lib/auth";
 import { deleteBudget, setBudget } from "@/lib/repository";
-import { isValidMonth } from "@/lib/validation";
+import { budgetAmountError, isValidMonth } from "@/lib/validation";
 
 export const runtime = "nodejs";
 
@@ -18,9 +18,8 @@ export async function POST(request: NextRequest) {
 
     if (!category) return NextResponse.json({ error: "Category is required." }, { status: 400 });
     if (!isValidMonth(month)) return NextResponse.json({ error: "Month must be YYYY-MM." }, { status: 400 });
-    if (!Number.isSafeInteger(amountCents) || amountCents < 0) {
-      return NextResponse.json({ error: "Budget amount is not valid." }, { status: 400 });
-    }
+    const amountError = budgetAmountError(amountCents);
+    if (amountError) return NextResponse.json({ error: amountError }, { status: 400 });
     if (subcategoryId !== null && (!Number.isSafeInteger(subcategoryId) || subcategoryId <= 0)) {
       return NextResponse.json({ error: "Subcategory is not valid." }, { status: 400 });
     }

@@ -277,13 +277,13 @@ async function safeSendTelegramMessage(chatId: number, text: string) {
 
 async function handleBudgetCommand(telegramUserId: number, text: string) {
   const parts = text.split(/\s+/);
-  if (parts.length < 3) return "Use: /budget category amount [YYYY-MM]";
+  if (parts.length < 3 || parts.length > 4) return "Use: /budget category amount [YYYY-MM]";
   const category = parts[1].toLowerCase();
-  const amount = Number(parts[2].replaceAll(",", ""));
-  if (!Number.isFinite(amount)) return "Budget amount is not valid.";
+  if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(parts[2])) return "Budget amount is not valid.";
+  const amountCents = Math.round(Number(parts[2].replaceAll(",", "")) * 100);
   const month = parts[3] || currentMonth();
-  await setBudget(telegramUserId, category, month, Math.round(amount * 100));
-  return `Budget set for ${category}: ${money(Math.round(amount * 100))} in ${month}.`;
+  await setBudget(telegramUserId, category, month, amountCents);
+  return `Budget set for ${category}: ${money(amountCents)} in ${month}.`;
 }
 
 function money(cents: number) {

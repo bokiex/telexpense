@@ -5,6 +5,7 @@ import { normalizeIdentity, resolveIdentity } from "@/lib/identity";
 import { loanMetrics, normalizeOpeningBalance } from "@/lib/finance";
 import { groupedTransactionEditError } from "@/lib/transactionCategory";
 import { isThemeBudgetCategory } from "@/lib/budgetThemes";
+import { budgetAmountError, isValidMonth } from "@/lib/validation";
 
 export type CategorySpend = {
   category: string;
@@ -642,7 +643,11 @@ export async function setBudget(
   amountCents: number,
   subcategoryId?: number | null
 ) {
+  if (!isValidMonth(month)) throw new Error("Month must be YYYY-MM.");
+  const amountError = budgetAmountError(amountCents);
+  if (amountError) throw new Error(amountError);
   const normalizedCategory = normalizeIdentity(category);
+  if (!normalizedCategory) throw new Error("Category is required.");
   const normalizedSubcategoryId = await assertBudgetSubcategory(telegramUserId, normalizedCategory, subcategoryId ?? null);
   await query(
     `select public.set_budget($1, $2, $3, $4, $5)`,
