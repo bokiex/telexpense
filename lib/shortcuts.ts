@@ -58,7 +58,9 @@ export function todayInSingapore(now = new Date()): string {
 export function parseShortcutAmountCents(rawAmount: unknown, rawAmountCents: unknown, kind: ShortcutKind): number {
   let cents: number;
   if (rawAmountCents !== undefined && rawAmountCents !== null && rawAmountCents !== "") {
-    const parsed = Number(rawAmountCents);
+    const parsed = typeof rawAmountCents === "number" ||
+      (typeof rawAmountCents === "string" && /^[+-]?\d+$/.test(rawAmountCents.trim()))
+      ? Number(rawAmountCents) : NaN;
     if (!Number.isSafeInteger(parsed) || parsed === 0) {
       throw new Error("amountCents must be a non-zero integer.");
     }
@@ -72,12 +74,11 @@ export function parseShortcutAmountCents(rawAmount: unknown, rawAmountCents: unk
     const cleaned = rawAmount
       .trim()
       .replace(/^(?:SGD|S\$|\$)\s*/i, "")
-      .replace(/,/g, "")
       .trim();
-    if (!/^[+-]?\d+(?:\.\d{1,2})?$/.test(cleaned)) {
+    if (!/^[+-]?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(cleaned)) {
       throw new Error("Could not parse amount. Expected a number like 4.20.");
     }
-    const parsed = Number(cleaned);
+    const parsed = Number(cleaned.replaceAll(",", ""));
     if (!Number.isFinite(parsed) || parsed === 0) {
       throw new Error("amount must be a non-zero number.");
     }
@@ -87,6 +88,9 @@ export function parseShortcutAmountCents(rawAmount: unknown, rawAmountCents: unk
   }
 
   if (cents <= 0) throw new Error("Amount must be greater than zero.");
+  if (!Number.isSafeInteger(cents) || cents > 2_147_483_647) {
+    throw new Error("Amount is too large.");
+  }
   return kind === "income" ? cents : -cents;
 }
 
@@ -103,7 +107,7 @@ export function parseShortcutPayload(body: ShortcutTransactionRequest, now = new
     if (concise) {
       return {
         kind: concise.kind,
-        amountCents: concise.amountCents,
+        amountCents: parseShortcutAmountCents(undefined, concise.amountCents, concise.kind),
         description: concise.description,
         accountHint: concise.accountHint,
         categoryHint: concise.description,
@@ -119,7 +123,7 @@ export function parseShortcutPayload(body: ShortcutTransactionRequest, now = new
     }
     return {
       kind: parsed.kind,
-      amountCents: parsed.amountCents,
+      amountCents: parseShortcutAmountCents(undefined, parsed.amountCents, parsed.kind),
       description: parsed.description,
       accountHint: parsed.account,
       categoryHint: parsed.category,
