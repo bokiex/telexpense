@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useId, useMemo, useRef, useState } from "react";
+import React, { createContext, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { netWorthWithPortfolioValues } from "@/lib/finance";
 import { formatAmount } from "@/lib/amountFormat";
@@ -338,6 +338,8 @@ async function fetchHistoryPage(month: string, cursor: HistoryPage["nextCursor"]
   return (await response.json()) as HistoryPage;
 }
 
+const DialogErrorContext = createContext("");
+
 let dashboardCacheState: { key: string; cache: ReturnType<typeof createDashboardCache> } | null = null;
 
 function dashboardCache() {
@@ -366,6 +368,7 @@ export default function Dashboard() {
   const [balanceVisible, setBalanceVisible] = useState(true);
   const [error, setError] = useState("");
   const [authRequired, setAuthRequired] = useState(false);
+  useEffect(() => { if (modal.type !== "none") setError(""); }, [modal.type]);
   const [apiKeyDraft, setApiKeyDraft] = useState("");
   const [loading, setLoading] = useState(true);
   const [summaryRefreshing, setSummaryRefreshing] = useState(false);
@@ -1074,6 +1077,7 @@ export default function Dashboard() {
         </nav>
       </section>
 
+      <DialogErrorContext.Provider value={error}>
       {modal.type === "add-transaction" || modal.type === "edit-transaction" ? (
         <TransactionModal
           data={data}
@@ -1149,6 +1153,7 @@ export default function Dashboard() {
           onClose={() => setModal({ type: "none" })}
         />
       ) : null}
+      </DialogErrorContext.Provider>
     </main>
   );
 }
@@ -2516,6 +2521,7 @@ function BudgetModal({
 
 export function BottomSheet({ title, children, onClose, portal }: { title: string; children: ReactNode; onClose: () => void; portal?: boolean }) {
   const titleId = useId();
+  const error = useContext(DialogErrorContext);
 
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
@@ -2528,6 +2534,7 @@ export function BottomSheet({ title, children, onClose, portal }: { title: strin
             </Button>
           </DialogClose>
         </header>
+        {error ? <p className="form-error" role="alert">{friendlyError(error)}</p> : null}
         {children}
       </DialogContent>
     </Dialog>
@@ -2814,7 +2821,7 @@ async function apiRequest(path: string, method: string, body?: unknown) {
     method,
     headers,
     body: body ? JSON.stringify(body) : undefined
-  });
+  }).catch(() => Response.json({ error: "Could not reach the server. Check your connection and try again." }, { status: 503 }));
   if (response.ok && method !== "GET") dashboardCache()?.invalidate();
   return response;
 }
